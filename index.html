@@ -3,123 +3,242 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101827">
 <title>EuroMillones Analyzer PRO</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101827;color:#f1f5f9;font-family:Arial,sans-serif}
-header{padding:24px 18px;background:#17263a;border-bottom:1px solid #334155}
-h1{font-size:23px;margin:0;color:#60a5fa}
-header p{color:#94a3b8;font-size:13px}
-main{padding:16px;max-width:750px;margin:auto}
-h2{font-size:19px;margin-top:24px}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:16px}
-.card strong{display:block;font-size:16px;margin-bottom:8px}
-.card p{font-size:12px;color:#94a3b8}
-.number{display:inline-flex;background:#263b57;border-radius:50%;width:35px;height:35px;align-items:center;justify-content:center;margin:4px;color:#93c5fd}
-button{background:#2563eb;color:white;border:0;padding:12px;border-radius:9px;font-size:14px}
-nav{display:flex;gap:8px;overflow:auto;padding:12px 0}
-nav button{white-space:nowrap;background:#334155}
+body{margin:0;background:#101827;color:#f1f5f9;font-family:Arial}
+header{padding:22px;background:#17263a}
+h1{font-size:23px;color:#60a5fa}
+header p,.muted{color:#94a3b8;font-size:13px}
+main{padding:16px;max-width:800px;margin:auto}
+nav{display:flex;gap:7px;overflow:auto;padding:12px 0}
+button{background:#2563eb;color:white;border:0;border-radius:9px;padding:12px;font-size:14px}
+nav button{background:#334155;white-space:nowrap}
 nav button.active{background:#2563eb}
 .panel{display:none}
 .panel.active{display:block}
-.note{color:#94a3b8;font-size:12px;line-height:1.6}
+.card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:15px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+h2{font-size:19px}
+input{max-width:100%;padding:10px;border-radius:7px;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:9px 5px;border-bottom:1px solid #334155;text-align:center}
+.ball{display:inline-flex;width:35px;height:35px;border-radius:50%;background:#263b57;color:#93c5fd;align-items:center;justify-content:center;margin:3px}
+.star{background:#765b20;color:#ffe08a}
+.good{color:#4ade80}
+.small{font-size:12px;color:#94a3b8;line-height:1.6}
 </style>
 </head>
 <body>
 <header>
 <h1>EUROMILLONES ANALYZER PRO</h1>
-<p>Laboratorio avanzado de análisis estadístico</p>
+<p>Motor avanzado de análisis estadístico</p>
 </header>
 <main>
 <nav>
 <button class="active" onclick="show('inicio',this)">Inicio</button>
-<button onclick="show('historico',this)">Histórico</button>
+<button onclick="show('datos',this)">Histórico</button>
 <button onclick="show('estadisticas',this)">Estadísticas</button>
-<button onclick="show('algoritmos',this)">Algoritmos</button>
+<button onclick="show('parejas',this)">Parejas</button>
 <button onclick="show('generador',this)">Generador</button>
-<button onclick="show('laboratorio',this)">Laboratorio</button>
 </nav>
 
 <section id="inicio" class="panel active">
-<h2>Panel principal</h2>
+<h2>Panel de control</h2>
 <div class="grid">
-<div class="card"><strong>Histórico</strong><p>Base de datos de sorteos</p></div>
-<div class="card"><strong>Estadísticas</strong><p>Frecuencias y tendencias</p></div>
-<div class="card"><strong>Algoritmos</strong><p>Análisis matemático</p></div>
-<div class="card"><strong>Generador</strong><p>Combinaciones configurables</p></div>
+<div class="card"><strong id="total">0</strong><p>Sorteos cargados</p></div>
+<div class="card"><strong id="estado">Sin datos</strong><p>Estado del histórico</p></div>
+<div class="card"><strong>50</strong><p>Números principales</p></div>
+<div class="card"><strong>12</strong><p>Estrellas</p></div>
 </div>
-<h2>Última combinación generada</h2>
 <div class="card">
-<p>Aún no hay combinaciones generadas.</p>
+<h3>Motor estadístico PRO</h3>
+<p class="small">Importación histórica, frecuencias, retrasos, parejas y generación ponderada.</p>
+<p class="good">Sistema preparado para analizar datos reales.</p>
 </div>
 </section>
 
-<section id="historico" class="panel">
-<h2>Histórico de sorteos</h2>
+<section id="datos" class="panel">
+<h2>Base histórica</h2>
 <div class="card">
-<p>La base de datos histórica todavía no está cargada.</p>
-<p>Incorporaremos resultados reales y verificables desde 2004.</p>
+<p>Importa un archivo CSV con estas columnas:</p>
+<p class="small">fecha,n1,n2,n3,n4,n5,e1,e2</p>
+<input type="file" id="archivo" accept=".csv,.txt">
+<br>
+<button onclick="importar()">Importar histórico</button>
+<p id="mensaje" class="small">Todavía no hay sorteos cargados.</p>
+</div>
+<div class="card">
+<button onclick="descargarPlantilla()">Descargar plantilla CSV</button>
+<p class="small">Puedes rellenarla con resultados oficiales. Se comprobarán los números y las estrellas.</p>
 </div>
 </section>
 
 <section id="estadisticas" class="panel">
-<h2>Análisis estadístico</h2>
+<h2>Frecuencias y retrasos</h2>
 <div class="card">
-<p>Frecuencia de números, estrellas, retrasos, parejas y tríos.</p>
-<p>Esperando la incorporación del histórico real.</p>
+<h3>Números principales</h3>
+<div id="tablaNumeros" class="small">Importa el histórico para calcular.</div>
+</div>
+<div class="card">
+<h3>Estrellas</h3>
+<div id="tablaEstrellas" class="small">Esperando datos.</div>
 </div>
 </section>
 
-<section id="algoritmos" class="panel">
-<h2>Motor de algoritmos</h2>
+<section id="parejas" class="panel">
+<h2>Parejas más frecuentes</h2>
 <div class="card">
-<p>Frecuencia histórica, frecuencia reciente, retrasos, equilibrio, Monte Carlo y algoritmos genéticos.</p>
-<p>Los modelos se desarrollarán y validarán por separado.</p>
+<div id="tablaParejas" class="small">Importa el histórico para calcular parejas.</div>
 </div>
 </section>
 
 <section id="generador" class="panel">
-<h2>Generador de combinaciones</h2>
+<h2>Generador estadístico</h2>
 <div class="card">
-<label for="cantidad">Cantidad de combinaciones</label><br><br>
-<input id="cantidad" type="number" min="1" max="100" value="5">
+<label>Cantidad de combinaciones</label><br>
+<input id="cantidad" type="number" min="1" max="100" value="10">
+<br>
+<label>Estrategia</label><br>
+<select id="modo">
+<option value="ponderado">Frecuencia histórica ponderada</option>
+<option value="equilibrado">Equilibrio entre números</option>
+<option value="aleatorio">Aleatorio puro</option>
+</select>
 <br><br>
 <button onclick="generar()">Generar combinaciones</button>
 <div id="resultado"></div>
 </div>
+<p class="small">Las frecuencias históricas no predicen los siguientes sorteos. Todas las combinaciones válidas tienen la misma probabilidad matemática de salir.</p>
 </section>
-
-<section id="laboratorio" class="panel">
-<h2>Laboratorio de simulación</h2>
-<div class="card">
-<p>Compararemos algoritmos mediante simulaciones y pruebas retrospectivas.</p>
-<p>Este módulo todavía no contiene resultados.</p>
-</div>
-</section>
-
-<p class="note">Aviso: los sorteos son aleatorios. Los análisis históricos no predicen resultados futuros ni aumentan la probabilidad matemática de acertar.</p>
 </main>
+
 <script>
+let sorteos=[];
+
 function show(id,btn){
-document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
-document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
 document.getElementById(id).classList.add('active');
 btn.classList.add('active');
 }
+
+function descargarPlantilla(){
+let csv='fecha,n1,n2,n3,n4,n5,e1,e2\n2026-01-01,3,12,19,27,45,2,8\n';
+let a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+a.download='plantilla_euromillones.csv';
+a.click();
+URL.revokeObjectURL(a.href);
+}
+
+function importar(){
+let f=document.getElementById('archivo').files[0];
+if(!f){alert('Selecciona primero un archivo CSV');return}
+let r=new FileReader();
+r.onload=()=>{
+try{
+let lineas=r.result.replace(/^\uFEFF/,'').trim().split(/\r?\n/);
+let cab=lineas.shift().split(/[;,\t]/).map(x=>x.trim().toLowerCase());
+let idx=['fecha','n1','n2','n3','n4','n5','e1','e2'].map(x=>cab.indexOf(x));
+if(idx.some(x=>x<0))throw Error('Faltan columnas. Usa la plantilla CSV.');
+let nuevos=[];
+for(let linea of lineas){
+let c=linea.split(/[;,\t]/).map(x=>x.trim());
+let fecha=c[idx[0]];
+let nums=idx.slice(1,6).map(i=>Number(c[i]));
+let stars=idx.slice(6,8).map(i=>Number(c[i]));
+if(nums.some(x=>!Number.isInteger(x)||x<1||x>50)||
+stars.some(x=>!Number.isInteger(x)||x<1||x>12)||
+new Set(nums).size!==5||new Set(stars).size!==2)
+continue;
+nuevos.push({fecha,nums:nums.sort((a,b)=>a-b),stars:stars.sort((a,b)=>a-b)});
+}
+if(!nuevos.length)throw Error('No se encontraron sorteos válidos.');
+sorteos=nuevos;
+document.getElementById('mensaje').textContent='Importados '+sorteos.length+' sorteos correctamente.';
+actualizar();
+}catch(e){document.getElementById('mensaje').textContent='Error: '+e.message}
+};
+r.readAsText(f);
+}
+
+function frecuencias(tipo,max){
+let f=Array(max+1).fill(0);
+sorteos.forEach(s=>s[tipo].forEach(n=>f[n]++));
+return f;
+}
+
+function retraso(tipo,n){
+for(let i=sorteos.length-1;i>=0;i--){
+if(sorteos[i][tipo].includes(n))return sorteos.length-1-i;
+}
+return sorteos.length;
+}
+
+function tabla(tipo,max){
+let f=frecuencias(tipo,max);
+let arr=[];
+for(let n=1;n<=max;n++)arr.push({n,f:f[n],r:retraso(tipo,n)});
+arr.sort((a,b)=>b.f-a.f);
+return '<table><tr><th>Número</th><th>Apariciones</th><th>Retraso</th></tr>'+
+arr.map(x=>'<tr><td>'+x.n+'</td><td>'+x.f+'</td><td>'+x.r+'</td></tr>').join('')+'</table>';
+}
+
+function actualizar(){
+document.getElementById('total').textContent=sorteos.length;
+document.getElementById('estado').textContent='Datos cargados';
+document.getElementById('tablaNumeros').innerHTML=tabla('nums',50);
+document.getElementById('tablaEstrellas').innerHTML=tabla('stars',12);
+let pares={};
+sorteos.forEach(s=>{
+for(let i=0;i<5;i++)for(let j=i+1;j<5;j++){
+let k=s.nums[i]+'-'+s.nums[j];
+pares[k]=(pares[k]||0)+1;
+}
+});
+let top=Object.entries(pares).sort((a,b)=>b[1]-a[1]).slice(0,20);
+document.getElementById('tablaParejas').innerHTML=
+'<table><tr><th>Pareja</th><th>Coincidencias</th></tr>'+
+top.map(x=>'<tr><td>'+x[0]+'</td><td>'+x[1]+'</td></tr>').join('')+'</table>';
+}
+
+function elegir(pool,cantidad,pesos){
+let salida=[];
+while(salida.length<cantidad){
+let disponibles=pool.filter(x=>!salida.includes(x));
+let total=disponibles.reduce((s,x)=>s+pesos[x],0);
+let r=Math.random()*total;
+for(let x of disponibles){
+r-=pesos[x];
+if(r<=0){salida.push(x);break}
+}
+}
+return salida.sort((a,b)=>a-b);
+}
+
 function generar(){
 let n=Math.max(1,Math.min(100,Number(document.getElementById('cantidad').value)||1));
+let modo=document.getElementById('modo').value;
+let fn=frecuencias('nums',50),fe=frecuencias('stars',12);
 let html='';
 for(let i=0;i<n;i++){
-let nums=Array.from({length:50},(_,j)=>j+1);
-let stars=Array.from({length:12},(_,j)=>j+1);
-nums.sort(()=>Math.random()-.5);
-stars.sort(()=>Math.random()-.5);
-let a=nums.slice(0,5).sort((x,y)=>x-y);
-let b=stars.slice(0,2).sort((x,y)=>x-y);
-html+='<p>Combinación '+(i+1)+'</p>'+a.map(x=>'<span class="number">'+x+'</span>').join('')+' ⭐ '+b.join(' - ');
+let pn=Array(51).fill(1),pe=Array(13).fill(1);
+if(modo==='ponderado'&&sorteos.length){
+for(let x=1;x<=50;x++)pn[x]=fn[x]+1;
+for(let x=1;x<=12;x++)pe[x]=fe[x]+1;
+}
+if(modo==='equilibrado'){
+for(let x=1;x<=50;x++)pn[x]=1/(1+Math.abs(fn[x]-(sorteos.length/10)));
+for(let x=1;x<=12;x++)pe[x]=1/(1+Math.abs(fe[x]-(sorteos.length/6)));
+}
+let a=elegir(Array.from({length:50},(_,j)=>j+1),5,pn);
+let b=elegir(Array.from({length:12},(_,j)=>j+1),2,pe);
+html+='<div class="card"><strong>Combinación '+(i+1)+'</strong><br>'+
+a.map(x=>'<span class="ball">'+x+'</span>').join('')+
+b.map(x=>'<span class="ball star">'+x+'</span>').join('')+'</div>';
 }
 document.getElementById('resultado').innerHTML=html;
 }
