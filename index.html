@@ -65,6 +65,7 @@ td,th{padding:9px 5px;border-bottom:1px solid #334155;text-align:center}
 <div class="card">
 <p>Importa un archivo CSV con estas columnas:</p>
 <p class="small">fecha,n1,n2,n3,n4,n5,e1,e2</p>
+<button onclick="cargarHistorico()">Cargar histórico completo desde GitHub</button>
 <input type="file" id="archivo" accept=".csv,.txt">
 <br>
 <button onclick="importar()">Importar histórico</button>
@@ -135,6 +136,54 @@ URL.revokeObjectURL(a.href);
 }
 
 function importar(){
+async function cargarHistorico(){
+  const mensaje = document.getElementById('mensaje');
+  mensaje.textContent = 'Descargando histórico...';
+
+  const url = 'https://raw.githubusercontent.com/jatreball/Euromillones-analyzer-pri/refs/heads/main/Lotoideas.com%20-%20Hist%C3%B3rico%20de%20Resultados%20-%20Euromillones%20-%202004%20a%20202X.csv';
+
+  try {
+    const respuesta = await fetch(url);
+    if (!respuesta.ok) throw new Error('No se pudo descargar el archivo');
+
+    const texto = await respuesta.text();
+    const lineas = texto.replace(/^\uFEFF/, '').split(/\r?\n/);
+    const nuevos = [];
+
+    for (let i = 1; i < lineas.length; i++) {
+      const linea = lineas[i].trim();
+      if (!linea) continue;
+
+      const c = linea.split(',');
+      const nums = c.slice(1, 6).map(x => Number(x.trim()));
+      const stars = c.slice(7, 9).map(x => Number(x.trim()));
+      const fecha = (c[0] || '').trim();
+
+      if (
+        nums.length !== 5 ||
+        stars.length !== 2 ||
+        nums.some(x => !Number.isInteger(x) || x < 1 || x > 50) ||
+        stars.some(x => !Number.isInteger(x) || x < 1 || x > 12) ||
+        new Set(nums).size !== 5 ||
+        new Set(stars).size !== 2
+      ) continue;
+
+      nuevos.push({
+        fecha,
+        nums: nums.sort((a, b) => a - b),
+        stars: stars.sort((a, b) => a - b)
+      });
+    }
+
+    if (!nuevos.length) throw new Error('No se encontraron sorteos válidos');
+
+    sorteos = nuevos.reverse();
+    actualizar();
+    mensaje.textContent = '¡Histórico cargado! ' + sorteos.length + ' sorteos importados.';
+  } catch (e) {
+    mensaje.textContent = 'Error al cargar: ' + e.message;
+  }
+}
 let f=document.getElementById('archivo').files[0];
 if(!f){alert('Selecciona primero un archivo CSV');return}
 let r=new FileReader();
