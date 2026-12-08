@@ -358,28 +358,39 @@ function compararCombinaciones(){
     return;
   }
 
-  const frecuencia=Array(51).fill(0);
-  const retraso=Array(51).fill(0);
-  const parejas={};
+const frecuencia=Array(51).fill(0);
+const retraso=Array(51).fill(0);
+const frecuenciaEstrellas=Array(13).fill(0);
+const retrasoEstrellas=Array(13).fill(0);
+const parejas={};
 
-  sorteos.forEach(s=>{
-    s.nums.forEach(n=>frecuencia[n]++);
-    for(let i=0;i<5;i++){
-      for(let j=i+1;j<5;j++){
-        const clave=s.nums[i]+'-'+s.nums[j];
-        parejas[clave]=(parejas[clave]||0)+1;
-      }
-    }
-  });
+sorteos.forEach(s=>{
+  s.nums.forEach(n=>frecuencia[n]++);
+  s.stars.forEach(n=>frecuenciaEstrellas[n]++);
 
-  for(let n=1;n<=50;n++){
-    for(let i=sorteos.length-1;i>=0;i--){
-      if(sorteos[i].nums.includes(n)) break;
-      retraso[n]++;
+  for(let i=0;i<5;i++){
+    for(let j=i+1;j<5;j++){
+      const clave=s.nums[i]+'-'+s.nums[j];
+      parejas[clave]=(parejas[clave]||0)+1;
     }
   }
+});
 
-  let resultados=[];
+for(let n=1;n<=50;n++){
+  for(let i=sorteos.length-1;i>=0;i--){
+    if(sorteos[i].nums.includes(n)) break;
+    retraso[n]++;
+  }
+}
+
+for(let n=1;n<=12;n++){
+  for(let i=sorteos.length-1;i>=0;i--){
+    if(sorteos[i].stars.includes(n)) break;
+    retrasoEstrellas[n]++;
+  }
+}
+
+let resultados=[];
 
   lineas.forEach((linea,i)=>{
     const partes=linea.split('|');
@@ -407,20 +418,25 @@ function compararCombinaciones(){
 
     const pares=nums.filter(n=>n%2===0).length;
     const decenas=new Set(nums.map(n=>Math.floor((n-1)/10))).size;
-
+    
+const frecuenciaMediaEstrellas=estrellas.reduce((s,n)=>s+frecuenciaEstrellas[n],0)/2;
+const retrasoMedioEstrellas=estrellas.reduce((s,n)=>s+retrasoEstrellas[n],0)/2;
 const puntuacion=
-  (frecuenciaMedia/300)*25+
-  (retrasoMedio/50)*15+
-  (frecuenciaParejas/30)*25+
-  ((pares===2||pares===3)?20:10)+
-  (decenas/5)*15;
+  (frecuenciaMedia/300)*20+
+  (retrasoMedio/50)*10+
+  (frecuenciaParejas/30)*20+
+  ((pares===2||pares===3)?15:5)+
+  (decenas/5)*10+
+  (frecuenciaMediaEstrellas/150)*15+
+  (retrasoMedioEstrellas/50)*10;
 
 resultados.push({
     
       nombre:i+1,nums:nums.slice().sort((a,b)=>a-b),
       estrellas:estrellas.slice().sort((a,b)=>a-b),
       frecuenciaMedia,retrasoMedio,frecuenciaParejas,
-      pares,decenas,puntuacion
+frecuenciaMediaEstrellas,retrasoMedioEstrellas,
+pares,decenas,puntuacion
     });
   });
 
@@ -432,14 +448,14 @@ resultados.push({
   }
 
   let html='<p>Combinaciones válidas: '+resultados.length+'</p>';
-  html+='<table><tr><th>Origen</th><th>Números</th><th>Estrellas</th><th>Frecuencia media</th><th>Retraso medio</th><th>Parejas</th><th>Pares</th><th>Decenas</th><th>Puntuación</th></tr>';
+html+='<table><tr><th>Origen</th><th>Números</th><th>Estrellas</th><th>Frec. números</th><th>Retraso números</th><th>Parejas</th><th>Frec. estrellas</th><th>Retraso estrellas</th><th>Pares</th><th>Decenas</th><th>Puntuación</th></tr>';
 
-  resultados.forEach(r=>{
-    html+='<tr><td>'+r.nombre+'</td><td>'+r.nums.join(' - ')+'</td><td>'+r.estrellas.join(' - ')+'</td><td>'+r.frecuenciaMedia.toFixed(1)+'</td><td>'+r.retrasoMedio.toFixed(1)+'</td><td>'+r.frecuenciaParejas.toFixed(1)+'</td><td>'+r.pares+'</td><td>'+r.decenas+'</td><td>'+r.puntuacion.toFixed(2)+'</td></tr>';
-  });
+resultados.forEach(r=>{
+  html+='<tr><td>'+r.nombre+'</td><td>'+r.nums.join(' - ')+'</td><td>'+r.estrellas.join(' - ')+'</td><td>'+r.frecuenciaMedia.toFixed(1)+'</td><td>'+r.retrasoMedio.toFixed(1)+'</td><td>'+r.frecuenciaParejas.toFixed(1)+'</td><td>'+r.frecuenciaMediaEstrellas.toFixed(1)+'</td><td>'+r.retrasoMedioEstrellas.toFixed(1)+'</td><td>'+r.pares+'</td><td>'+r.decenas+'</td><td>'+r.puntuacion.toFixed(2)+'</td></tr>';
+});
 
-  html+='</table>';
-  salida.innerHTML=html;
+html+='</table>';
+salida.innerHTML=html;
 }
 function generar(){
   if(!sorteos.length){
