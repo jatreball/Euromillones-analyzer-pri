@@ -42,6 +42,7 @@ td,th{padding:9px 5px;border-bottom:1px solid #334155;text-align:center}
 <button onclick="show('estadisticas',this)">Estadísticas</button>
 <button onclick="show('parejas',this)">Parejas</button>
 <button onclick="show('generador',this)">Generador</button>
+<button onclick="show('retrospectiva',this)">Prueba retrospectiva</button>
 </nav>
 <section id="inicio" class="panel active">
 <h2>Panel de control</h2>
@@ -140,6 +141,16 @@ td,th{padding:9px 5px;border-bottom:1px solid #334155;text-align:center}
 
 </div>
 <p class="small">Las frecuencias históricas no predicen los siguientes sorteos. Todas las combinaciones válidas tienen la misma probabilidad matemática de salir.</p>
+</section>
+<section id="retrospectiva" class="panel">
+<h2>Prueba retrospectiva</h2>
+<div class="card">
+<p class="small">
+Evaluación de los últimos 100 sorteos utilizando exclusivamente los resultados anteriores a cada sorteo.
+</p>
+<button onclick="ejecutarRetrospectiva()">Ejecutar prueba retrospectiva</button>
+<div id="resultadoRetrospectiva"></div>
+</div>
 </section>
 </main>
 <script>
@@ -505,6 +516,130 @@ function generar(){
   }
   document.getElementById('resultado').innerHTML=html;
 }
+
+function ejecutarRetrospectiva(){
+  const salida=document.getElementById('resultadoRetrospectiva');
+
+  if(sorteos.length<101){
+    salida.innerHTML='<p class="small">Necesitamos al menos 101 sorteos.</p>';
+    return;
+  }
+
+  const cantidadSorteos=100;
+  const repeticiones=100;
+  const inicio=sorteos.length-cantidadSorteos;
+
+  const metodos={
+    ponderado:{nombre:'Frecuencia ponderada',combos:0,nums:0,stars:0,n2:0,n3:0,n4:0,n5:0,e1:0,e2:0},
+    equilibrado:{nombre:'Equilibrio entre números',combos:0,nums:0,stars:0,n2:0,n3:0,n4:0,n5:0,e1:0,e2:0},
+    aleatorio:{nombre:'Aleatorio puro',combos:0,nums:0,stars:0,n2:0,n3:0,n4:0,n5:0,e1:0,e2:0}
+  };
+
+  for(let indice=inicio;indice<sorteos.length;indice++){
+
+    const historico=sorteos.slice(0,indice);
+    const objetivo=sorteos[indice];
+
+    const f=Array(51).fill(0);
+    const fe=Array(13).fill(0);
+
+    historico.forEach(s=>{
+      s.nums.forEach(n=>f[n]++);
+      s.stars.forEach(n=>fe[n]++);
+    });
+
+    const pesoN=Array(51).fill(1);
+    const pesoE=Array(13).fill(1);
+
+    for(let n=1;n<=50;n++) pesoN[n]=f[n]+1;
+    for(let n=1;n<=12;n++) pesoE[n]=fe[n]+1;
+
+    const realesN=new Set(objetivo.nums);
+    const realesE=new Set(objetivo.stars);
+
+    for(const modo of ['ponderado','equilibrado','aleatorio']){
+
+      const datos=metodos[modo];
+
+      for(let intento=0;intento<repeticiones;intento++){
+
+        let nums,stars;
+
+        if(modo==='ponderado'){
+          nums=elegirUnicos(50,5,pesoN);
+          stars=elegirUnicos(12,2,pesoE);
+
+        }else if(modo==='equilibrado'){
+          nums=elegirUnicos(50,5,null);
+          stars=elegirUnicos(12,2,null);
+
+          while(nums.reduce((a,b)=>a+b,0)<100){
+            nums=elegirUnicos(50,5,null);
+          }
+
+        }else{
+          nums=elegirUnicos(50,5,null);
+          stars=elegirUnicos(12,2,null);
+        }
+
+        const aciertosN=nums.filter(n=>realesN.has(n)).length;
+        const aciertosE=stars.filter(n=>realesE.has(n)).length;
+
+        datos.combos++;
+        datos.nums+=aciertosN;
+        datos.stars+=aciertosE;
+
+        if(aciertosN>=2) datos.n2++;
+        if(aciertosN>=3) datos.n3++;
+        if(aciertosN>=4) datos.n4++;
+        if(aciertosN===5) datos.n5++;
+
+        if(aciertosE>=1) datos.e1++;
+        if(aciertosE===2) datos.e2++;
+      }
+    }
+  }
+
+  let html='<p><strong>Prueba completada</strong></p>';
+  html+='<p class="small">100 sorteos evaluados · 100 combinaciones por método · 30.000 combinaciones en total.</p>';
+  html+='<p class="small">Cada predicción utiliza únicamente los sorteos anteriores al resultado evaluado.</p>';
+
+  html+='<table><tr><th>Resultado</th>';
+
+  Object.values(metodos).forEach(m=>{
+    html+='<th>'+m.nombre+'</th>';
+  });
+
+  html+='</tr>';
+
+  const filas=[
+    ['Media de números acertados',m=> (m.nums/m.combos).toFixed(3)],
+    ['Media de estrellas acertadas',m=> (m.stars/m.combos).toFixed(3)],
+    ['Combinaciones con 2 o más números',m=>(m.n2/m.combos*100).toFixed(2)+'%'],
+    ['Combinaciones con 3 o más números',m=>(m.n3/m.combos*100).toFixed(2)+'%'],
+    ['Combinaciones con 4 o más números',m=>(m.n4/m.combos*100).toFixed(2)+'%'],
+    ['Combinaciones con 5 números',m=>(m.n5/m.combos*100).toFixed(3)+'%'],
+    ['Al menos 1 estrella acertada',m=>(m.e1/m.combos*100).toFixed(2)+'%'],
+    ['Las 2 estrellas acertadas',m=>(m.e2/m.combos*100).toFixed(3)+'%']
+  ];
+
+  filas.forEach(fila=>{
+    html+='<tr><td>'+fila[0]+'</td>';
+    Object.values(metodos).forEach(m=>{
+      html+='<td>'+fila[1](m)+'</td>';
+    });
+    html+='</tr>';
+  });
+
+  html+='</table>';
+
+  html+='<p class="small">Referencia matemática aproximada por combinación aleatoria: 0,5 números acertados de media y 0,333 estrellas acertadas de media.</p>';
+
+  html+='<p class="small">Los resultados pueden variar entre ejecuciones porque las combinaciones se generan aleatoriamente.</p>';
+
+  salida.innerHTML=html;
+}
+
 </script>
 </body>
 </html>
