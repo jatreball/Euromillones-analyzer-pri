@@ -409,9 +409,9 @@ function compararCombinaciones(){
     const decenas=new Set(nums.map(n=>Math.floor((n-1)/10))).size;
 
 const puntuacion=
-  (frecuenciaMedia/5)*25+
+  (frecuenciaMedia/300)*25+
   (retrasoMedio/50)*15+
-  (frecuenciaParejas/20)*25+
+  (frecuenciaParejas/30)*25+
   ((pares===2||pares===3)?20:10)+
   (decenas/5)*15;
 
