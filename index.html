@@ -408,14 +408,15 @@ function compararCombinaciones(){
     const pares=nums.filter(n=>n%2===0).length;
     const decenas=new Set(nums.map(n=>Math.floor((n-1)/10))).size;
 
-    const puntuacion=
-      frecuenciaMedia*0.4+
-      retrasoMedio*0.2+
-      frecuenciaParejas*0.3+
-      decenas*2+
-      (pares===2||pares===3?5:0);
+const puntuacion=
+  (frecuenciaMedia/5)*25+
+  (retrasoMedio/50)*15+
+  (frecuenciaParejas/20)*25+
+  ((pares===2||pares===3)?20:10)+
+  (decenas/5)*15;
 
-    resultados.push({
+resultados.push({
+    
       nombre:i+1,nums:nums.slice().sort((a,b)=>a-b),
       estrellas:estrellas.slice().sort((a,b)=>a-b),
       frecuenciaMedia,retrasoMedio,frecuenciaParejas,
