@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -14,7 +13,7 @@ h1{font-size:23px;color:#60a5fa}
 header p,.muted{color:#94a3b8;font-size:13px}
 main{padding:16px;max-width:800px;margin:auto}
 nav{display:flex;gap:7px;overflow:auto;padding:12px 0}
-button{background:#2563eb;color:white;border:0;border-radius:9px;padding:12px;font-size:14px}
+button{background:#2563eb;color:white;border:0;border-radius:9px;padding:12px;font-size:14px;margin:4px 2px}
 nav button{background:#334155;white-space:nowrap}
 nav button.active{background:#2563eb}
 .panel{display:none}
@@ -34,7 +33,7 @@ td,th{padding:9px 5px;border-bottom:1px solid #334155;text-align:center}
 <body>
 <header>
 <h1>EUROMILLONES ANALYZER PRO</h1>
-<p>Motor avanzado de análisis estadístico</p>
+<p>Motor de análisis estadístico</p>
 </header>
 <main>
 <nav>
@@ -44,7 +43,6 @@ td,th{padding:9px 5px;border-bottom:1px solid #334155;text-align:center}
 <button onclick="show('parejas',this)">Parejas</button>
 <button onclick="show('generador',this)">Generador</button>
 </nav>
-
 <section id="inicio" class="panel active">
 <h2>Panel de control</h2>
 <div class="grid">
@@ -55,18 +53,17 @@ td,th{padding:9px 5px;border-bottom:1px solid #334155;text-align:center}
 </div>
 <div class="card">
 <h3>Motor estadístico PRO</h3>
-<p class="small">Importación histórica, frecuencias, retrasos, parejas y generación ponderada.</p>
-<p class="good">Sistema preparado para analizar datos reales.</p>
+<p class="small">Histórico, frecuencias, retrasos, parejas y generación ponderada.</p>
+<p class="good">Preparado para analizar datos reales.</p>
 </div>
 </section>
-
 <section id="datos" class="panel">
 <h2>Base histórica</h2>
 <div class="card">
-<p>Importa un archivo CSV con estas columnas:</p>
-<p class="small">fecha,n1,n2,n3,n4,n5,e1,e2</p>
-  
+<p>Puedes cargar el histórico completo desde GitHub o importar un archivo CSV propio.</p>
 <button onclick="cargarHistorico()">Cargar histórico completo desde GitHub</button>
+<p class="small">Histórico de Lotoideas: resultados desde 2004. Se descarga directamente desde el repositorio.</p>
+<p>O importar un archivo CSV con columnas: fecha,n1,n2,n3,n4,n5,e1,e2</p>
 <input type="file" id="archivo" accept=".csv,.txt">
 <br>
 <button onclick="importar()">Importar histórico</button>
@@ -77,7 +74,6 @@ td,th{padding:9px 5px;border-bottom:1px solid #334155;text-align:center}
 <p class="small">Puedes rellenarla con resultados oficiales. Se comprobarán los números y las estrellas.</p>
 </div>
 </section>
-
 <section id="estadisticas" class="panel">
 <h2>Frecuencias y retrasos</h2>
 <div class="card">
@@ -89,14 +85,12 @@ td,th{padding:9px 5px;border-bottom:1px solid #334155;text-align:center}
 <div id="tablaEstrellas" class="small">Esperando datos.</div>
 </div>
 </section>
-
 <section id="parejas" class="panel">
 <h2>Parejas más frecuentes</h2>
 <div class="card">
 <div id="tablaParejas" class="small">Importa el histórico para calcular parejas.</div>
 </div>
 </section>
-
 <section id="generador" class="panel">
 <h2>Generador estadístico</h2>
 <div class="card">
@@ -116,181 +110,224 @@ td,th{padding:9px 5px;border-bottom:1px solid #334155;text-align:center}
 <p class="small">Las frecuencias históricas no predicen los siguientes sorteos. Todas las combinaciones válidas tienen la misma probabilidad matemática de salir.</p>
 </section>
 </main>
-
 <script>
 let sorteos=[];
 
 function show(id,btn){
-document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
-document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
-document.getElementById(id).classList.add('active');
-btn.classList.add('active');
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
 }
 
 function descargarPlantilla(){
-let csv='fecha,n1,n2,n3,n4,n5,e1,e2\n2026-01-01,3,12,19,27,45,2,8\n';
-let a=document.createElement('a');
-a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
-a.download='plantilla_euromillones.csv';
-a.click();
-URL.revokeObjectURL(a.href);
+  let csv='fecha,n1,n2,n3,n4,n5,e1,e2\n2026-01-01,3,12,19,27,45,2,8\n';
+  let a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='plantilla_euromillones.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
 }
 
-function importar(){
 async function cargarHistorico(){
-  const mensaje = document.getElementById('mensaje');
-  mensaje.textContent = 'Descargando histórico...';
-
-  const url = 'https://raw.githubusercontent.com/jatreball/Euromillones-analyzer-pri/refs/heads/main/Lotoideas.com%20-%20Hist%C3%B3rico%20de%20Resultados%20-%20Euromillones%20-%202004%20a%20202X.csv';
-
-  try {
-    const respuesta = await fetch(url);
-    if (!respuesta.ok) throw new Error('No se pudo descargar el archivo');
-
-    const texto = await respuesta.text();
-    const lineas = texto.replace(/^\uFEFF/, '').split(/\r?\n/);
-    const nuevos = [];
-
-    for (let i = 1; i < lineas.length; i++) {
-      const linea = lineas[i].trim();
-      if (!linea) continue;
-
-      const c = linea.split(',');
-      const nums = c.slice(1, 6).map(x => Number(x.trim()));
-      const stars = c.slice(7, 9).map(x => Number(x.trim()));
-      const fecha = (c[0] || '').trim();
-
-      if (
-        nums.length !== 5 ||
-        stars.length !== 2 ||
-        nums.some(x => !Number.isInteger(x) || x < 1 || x > 50) ||
-        stars.some(x => !Number.isInteger(x) || x < 1 || x > 12) ||
-        new Set(nums).size !== 5 ||
-        new Set(stars).size !== 2
-      ) continue;
-
-      nuevos.push({
-        fecha,
-        nums: nums.sort((a, b) => a - b),
-        stars: stars.sort((a, b) => a - b)
-      });
+  const mensaje=document.getElementById('mensaje');
+  mensaje.textContent='Descargando histórico desde GitHub...';
+  const url='https://raw.githubusercontent.com/jatreball/Euromillones-analyzer-pri/refs/heads/main/Lotoideas.com%20-%20Hist%C3%B3rico%20de%20Resultados%20-%20Euromillones%20-%202004%20a%20202X.csv';
+  try{
+    const respuesta=await fetch(url);
+    if(!respuesta.ok) throw new Error('GitHub no ha podido entregar el CSV (HTTP '+respuesta.status+').');
+    const texto=(await respuesta.text()).replace(/^\uFEFF/,'');
+    const lineas=texto.split(/\r?\n/);
+    const nuevos=[];
+    for(let i=1;i<lineas.length;i++){
+      const linea=lineas[i].trim();
+      if(!linea) continue;
+      const c=linea.split(',');
+      const nums=c.slice(1,6).map(x=>Number((x||'').trim()));
+      const stars=c.slice(7,9).map(x=>Number((x||'').trim()));
+      const fecha=(c[0]||'').trim();
+      if(nums.length!==5 || stars.length!==2 ||
+        nums.some(x=>!Number.isInteger(x)||x<1||x>50) ||
+        stars.some(x=>!Number.isInteger(x)||x<1||x>12) ||
+        new Set(nums).size!==5 || new Set(stars).size!==2) continue;
+      nuevos.push({fecha,nums:nums.sort((a,b)=>a-b),stars:stars.sort((a,b)=>a-b)});
     }
-
-    if (!nuevos.length) throw new Error('No se encontraron sorteos válidos');
-
-    sorteos = nuevos.reverse();
+    if(!nuevos.length) throw new Error('No se encontraron sorteos válidos en el CSV.');
+    sorteos=nuevos.reverse();
     actualizar();
-    mensaje.textContent = '¡Histórico cargado! ' + sorteos.length + ' sorteos importados.';
-  } catch (e) {
-    mensaje.textContent = 'Error al cargar: ' + e.message;
+    mensaje.textContent='¡Histórico cargado correctamente! '+sorteos.length+' sorteos importados.';
+  }catch(e){
+    mensaje.textContent='Error al cargar el histórico: '+e.message;
   }
 }
-let f=document.getElementById('archivo').files[0];
-if(!f){alert('Selecciona primero un archivo CSV');return}
-let r=new FileReader();
-r.onload=()=>{
-try{
-let lineas=r.result.replace(/^\uFEFF/,'').trim().split(/\r?\n/);
-let cab=lineas.shift().split(/[;,\t]/).map(x=>x.trim().toLowerCase());
-let idx=['fecha','n1','n2','n3','n4','n5','e1','e2'].map(x=>cab.indexOf(x));
-if(idx.some(x=>x<0))throw Error('Faltan columnas. Usa la plantilla CSV.');
-let nuevos=[];
-for(let linea of lineas){
-let c=linea.split(/[;,\t]/).map(x=>x.trim());
-let fecha=c[idx[0]];
-let nums=idx.slice(1,6).map(i=>Number(c[i]));
-let stars=idx.slice(6,8).map(i=>Number(c[i]));
-if(nums.some(x=>!Number.isInteger(x)||x<1||x>50)||
-stars.some(x=>!Number.isInteger(x)||x<1||x>12)||
-new Set(nums).size!==5||new Set(stars).size!==2)
-continue;
-nuevos.push({fecha,nums:nums.sort((a,b)=>a-b),stars:stars.sort((a,b)=>a-b)});
-}
-if(!nuevos.length)throw Error('No se encontraron sorteos válidos.');
-sorteos=nuevos;
-document.getElementById('mensaje').textContent='Importados '+sorteos.length+' sorteos correctamente.';
-actualizar();
-}catch(e){document.getElementById('mensaje').textContent='Error: '+e.message}
-};
-r.readAsText(f);
-}
-
-function frecuencias(tipo,max){
-let f=Array(max+1).fill(0);
-sorteos.forEach(s=>s[tipo].forEach(n=>f[n]++));
-return f;
-}
-
-function retraso(tipo,n){
-for(let i=sorteos.length-1;i>=0;i--){
-if(sorteos[i][tipo].includes(n))return sorteos.length-1-i;
-}
-return sorteos.length;
-}
-
-function tabla(tipo,max){
-let f=frecuencias(tipo,max);
-let arr=[];
-for(let n=1;n<=max;n++)arr.push({n,f:f[n],r:retraso(tipo,n)});
-arr.sort((a,b)=>b.f-a.f);
-return '<table><tr><th>Número</th><th>Apariciones</th><th>Retraso</th></tr>'+
-arr.map(x=>'<tr><td>'+x.n+'</td><td>'+x.f+'</td><td>'+x.r+'</td></tr>').join('')+'</table>';
+  function importar(){
+  const archivo=document.getElementById('archivo').files[0];
+  const mensaje=document.getElementById('mensaje');
+  if(!archivo){
+    mensaje.textContent='Selecciona primero un archivo CSV.';
+    return;
+  }
+  const lector=new FileReader();
+  lector.onload=function(){
+    const lineas=String(lector.result).replace(/^\uFEFF/,'').split(/\r?\n/);
+    const nuevos=[];
+    for(let i=1;i<lineas.length;i++){
+      const c=lineas[i].trim().split(',');
+      if(c.length<8) continue;
+      const nums=c.slice(1,6).map(Number);
+      const stars=c.slice(6,8).map(Number);
+      if(nums.length!==5||stars.length!==2) continue;
+      if(nums.some(x=>!Number.isInteger(x)||x<1||x>50)||
+         stars.some(x=>!Number.isInteger(x)||x<1||x>12)) continue;
+      if(new Set(nums).size!==5||new Set(stars).size!==2) continue;
+      nuevos.push({fecha:c[0],nums:nums.sort((a,b)=>a-b),stars:stars.sort((a,b)=>a-b)});
+    }
+    if(!nuevos.length){
+      mensaje.textContent='No se encontraron resultados válidos. Comprueba el formato del CSV.';
+      return;
+    }
+    sorteos=nuevos;
+    actualizar();
+    mensaje.textContent='Importados '+sorteos.length+' sorteos correctamente.';
+  };
+  lector.readAsText(archivo);
 }
 
 function actualizar(){
-document.getElementById('total').textContent=sorteos.length;
-document.getElementById('estado').textContent='Datos cargados';
-document.getElementById('tablaNumeros').innerHTML=tabla('nums',50);
-document.getElementById('tablaEstrellas').innerHTML=tabla('stars',12);
-let pares={};
-sorteos.forEach(s=>{
-for(let i=0;i<5;i++)for(let j=i+1;j<5;j++){
-let k=s.nums[i]+'-'+s.nums[j];
-pares[k]=(pares[k]||0)+1;
-}
-});
-let top=Object.entries(pares).sort((a,b)=>b[1]-a[1]).slice(0,20);
-document.getElementById('tablaParejas').innerHTML=
-'<table><tr><th>Pareja</th><th>Coincidencias</th></tr>'+
-top.map(x=>'<tr><td>'+x[0]+'</td><td>'+x[1]+'</td></tr>').join('')+'</table>';
+  document.getElementById('total').textContent=sorteos.length;
+  document.getElementById('estado').textContent=sorteos.length?'Datos cargados':'Sin datos';
+  calcularEstadisticas();
 }
 
-function elegir(pool,cantidad,pesos){
-let salida=[];
-while(salida.length<cantidad){
-let disponibles=pool.filter(x=>!salida.includes(x));
-let total=disponibles.reduce((s,x)=>s+pesos[x],0);
-let r=Math.random()*total;
-for(let x of disponibles){
-r-=pesos[x];
-if(r<=0){salida.push(x);break}
+function calcularEstadisticas(){
+  if(!sorteos.length) return;
+  const f=Array(51).fill(0);
+  const r=Array(51).fill(0);
+  const fe=Array(13).fill(0);
+  const re=Array(13).fill(0);
+
+  sorteos.forEach(s=>{
+    s.nums.forEach(n=>f[n]++);
+    s.stars.forEach(n=>fe[n]++);
+  });
+
+  for(let n=1;n<=50;n++){
+    for(let i=sorteos.length-1;i>=0;i--){
+      if(sorteos[i].nums.includes(n)) break;
+      r[n]++;
+    }
+  }
+  for(let n=1;n<=12;n++){
+    for(let i=sorteos.length-1;i>=0;i--){
+      if(sorteos[i].stars.includes(n)) break;
+      re[n]++;
+    }
+  }
+
+  let html='<table><tr><th>Número</th><th>Apariciones</th><th>Retraso</th></tr>';
+  for(let n=1;n<=50;n++){
+    html+='<tr><td>'+n+'</td><td>'+f[n]+'</td><td>'+r[n]+'</td></tr>';
+  }
+  html+='</table>';
+  document.getElementById('tablaNumeros').innerHTML=html;
+
+  html='<table><tr><th>Estrella</th><th>Apariciones</th><th>Retraso</th></tr>';
+  for(let n=1;n<=12;n++){
+    html+='<tr><td>'+n+'</td><td>'+fe[n]+'</td><td>'+re[n]+'</td></tr>';
+  }
+  html+='</table>';
+  document.getElementById('tablaEstrellas').innerHTML=html;
+
+  calcularParejas(f);
 }
+
+function calcularParejas(f){
+  const parejas={};
+  sorteos.forEach(s=>{
+    for(let i=0;i<5;i++){
+      for(let j=i+1;j<5;j++){
+        const clave=s.nums[i]+'-'+s.nums[j];
+        parejas[clave]=(parejas[clave]||0)+1;
+      }
+    }
+  });
+  const orden=Object.entries(parejas).sort((a,b)=>b[1]-a[1]).slice(0,30);
+  let html='<table><tr><th>Pareja</th><th>Veces</th></tr>';
+  orden.forEach(p=>{
+    html+='<tr><td>'+p[0]+'</td><td>'+p[1]+'</td></tr>';
+  });
+  html+='</table>';
+  document.getElementById('tablaParejas').innerHTML=html;
 }
-return salida.sort((a,b)=>a-b);
+
+function elegirUnicos(max,cantidad,pesos){
+  const disponibles=[];
+  for(let n=1;n<=max;n++) disponibles.push(n);
+  const elegidos=[];
+  while(elegidos.length<cantidad&&disponibles.length){
+    let indice=0;
+    if(pesos){
+      const total=disponibles.reduce((s,n)=>s+pesos[n],0);
+      let aleatorio=Math.random()*total;
+      for(let i=0;i<disponibles.length;i++){
+        aleatorio-=pesos[disponibles[i]];
+        if(aleatorio<=0){indice=i;break;}
+      }
+    }else{
+      indice=Math.floor(Math.random()*disponibles.length);
+    }
+    elegidos.push(disponibles.splice(indice,1)[0]);
+  }
+  return elegidos.sort((a,b)=>a-b);
 }
 
 function generar(){
-let n=Math.max(1,Math.min(100,Number(document.getElementById('cantidad').value)||1));
-let modo=document.getElementById('modo').value;
-let fn=frecuencias('nums',50),fe=frecuencias('stars',12);
-let html='';
-for(let i=0;i<n;i++){
-let pn=Array(51).fill(1),pe=Array(13).fill(1);
-if(modo==='ponderado'&&sorteos.length){
-for(let x=1;x<=50;x++)pn[x]=fn[x]+1;
-for(let x=1;x<=12;x++)pe[x]=fe[x]+1;
-}
-if(modo==='equilibrado'){
-for(let x=1;x<=50;x++)pn[x]=1/(1+Math.abs(fn[x]-(sorteos.length/10)));
-for(let x=1;x<=12;x++)pe[x]=1/(1+Math.abs(fe[x]-(sorteos.length/6)));
-}
-let a=elegir(Array.from({length:50},(_,j)=>j+1),5,pn);
-let b=elegir(Array.from({length:12},(_,j)=>j+1),2,pe);
-html+='<div class="card"><strong>Combinación '+(i+1)+'</strong><br>'+
-a.map(x=>'<span class="ball">'+x+'</span>').join('')+
-b.map(x=>'<span class="ball star">'+x+'</span>').join('')+'</div>';
-}
-document.getElementById('resultado').innerHTML=html;
+  if(!sorteos.length){
+    document.getElementById('resultado').innerHTML='<p class="small">Primero tienes que cargar el histórico.</p>';
+    return;
+  }
+
+  let cantidad=parseInt(document.getElementById('cantidad').value,10);
+  cantidad=Math.max(1,Math.min(100,cantidad||1));
+  const modo=document.getElementById('modo').value;
+
+  const f=Array(51).fill(0);
+  const fe=Array(13).fill(0);
+  sorteos.forEach(s=>{
+    s.nums.forEach(n=>f[n]++);
+    s.stars.forEach(n=>fe[n]++);
+  });
+
+  const pesoN=Array(51).fill(1);
+  const pesoE=Array(13).fill(1);
+
+  for(let n=1;n<=50;n++) pesoN[n]=f[n]+1;
+  for(let n=1;n<=12;n++) pesoE[n]=fe[n]+1;
+
+  let html='';
+  for(let i=0;i<cantidad;i++){
+    let nums,stars;
+
+    if(modo==='ponderado'){
+      nums=elegirUnicos(50,5,pesoN);
+      stars=elegirUnicos(12,2,pesoE);
+    }else if(modo==='equilibrado'){
+      nums=elegirUnicos(50,5,null);
+      stars=elegirUnicos(12,2,null);
+      while(nums.reduce((a,b)=>a+b,0)<100){
+        nums=elegirUnicos(50,5,null);
+      }
+    }else{
+      nums=elegirUnicos(50,5,null);
+      stars=elegirUnicos(12,2,null);
+    }
+
+    html+='<div class="card"><strong>Combinación '+(i+1)+'</strong><br>';
+    nums.forEach(n=>html+='<span class="ball">'+String(n).padStart(2,'0')+'</span>');
+    stars.forEach(n=>html+='<span class="ball star">'+String(n).padStart(2,'0')+'</span>');
+    html+='</div>';
+  }
+  document.getElementById('resultado').innerHTML=html;
 }
 </script>
 </body>
