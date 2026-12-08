@@ -84,6 +84,26 @@ td,th{padding:9px 5px;border-bottom:1px solid #334155;text-align:center}
 <h3>Estrellas</h3>
 <div id="tablaEstrellas" class="small">Esperando datos.</div>
 </div>
+
+<div class="card">
+<h3>🔥 Números calientes</h3>
+<div id="calientes" class="small">Esperando datos.</div>
+</div>
+
+<div class="card">
+<h3>❄️ Números fríos</h3>
+<div id="frios" class="small">Esperando datos.</div>
+</div>
+
+<div class="card">
+<h3>⏳ Números más atrasados</h3>
+<div id="atrasados" class="small">Esperando datos.</div>
+</div>
+
+<div class="card">
+<h3>⭐ Análisis de estrellas</h3>
+<div id="analisisEstrellas" class="small">Esperando datos.</div>
+</div>
 </section>
 <section id="parejas" class="panel">
 <h2>Parejas más frecuentes</h2>
@@ -238,9 +258,40 @@ function calcularEstadisticas(){
   html+='</table>';
   document.getElementById('tablaEstrellas').innerHTML=html;
 
-  calcularParejas(f);
+  calcularAvanzado(f,fe,r,re);
+calcularParejas(f);
 }
+function calcularAvanzado(f,fe,r,re){
+  function crearTabla(datos,tipo){
+    return '<table><tr><th>Número</th><th>Apariciones</th><th>Retraso</th></tr>'+
+      datos.map(n=>'<tr><td>'+n+'</td><td>'+tipo.f[n]+'</td><td>'+tipo.r[n]+'</td></tr>').join('')+
+      '</table>';
+  }
 
+  const numeros=Array.from({length:50},(_,i)=>i+1);
+  const estrellas=Array.from({length:12},(_,i)=>i+1);
+
+  const calientes=numeros.slice().sort((a,b)=>f[b]-f[a]).slice(0,10);
+  const frios=numeros.slice().sort((a,b)=>f[a]-f[b]).slice(0,10);
+  const atrasados=numeros.slice().sort((a,b)=>r[b]-r[a]).slice(0,10);
+
+  document.getElementById('calientes').innerHTML=crearTabla(calientes,{f,r});
+  document.getElementById('frios').innerHTML=crearTabla(frios,{f,r});
+  document.getElementById('atrasados').innerHTML=crearTabla(atrasados,{f,r});
+
+  const estrellasCalientes=estrellas.slice().sort((a,b)=>fe[b]-fe[a]).slice(0,6);
+  const estrellasFrias=estrellas.slice().sort((a,b)=>fe[a]-fe[b]).slice(0,6);
+  const estrellasAtrasadas=estrellas.slice().sort((a,b)=>re[b]-re[a]).slice(0,6);
+
+  let html='<h4>🔥 Estrellas calientes</h4>';
+  html+=crearTabla(estrellasCalientes,{f:fe,r:re});
+  html+='<h4>❄️ Estrellas frías</h4>';
+  html+=crearTabla(estrellasFrias,{f:fe,r:re});
+  html+='<h4>⏳ Estrellas atrasadas</h4>';
+  html+=crearTabla(estrellasAtrasadas,{f:fe,r:re});
+
+  document.getElementById('analisisEstrellas').innerHTML=html;
+      }
 function calcularParejas(f){
   const parejas={};
   sorteos.forEach(s=>{
