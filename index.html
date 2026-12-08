@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>EuroMillones Analyzer PRO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:#f1f5f9;font-family:Arial,sans-serif}
+header{padding:24px 18px;background:#17263a;border-bottom:1px solid #334155}
+h1{font-size:23px;margin:0;color:#60a5fa}
+header p{color:#94a3b8;font-size:13px}
+main{padding:16px;max-width:750px;margin:auto}
+h2{font-size:19px;margin-top:24px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:16px}
+.card strong{display:block;font-size:16px;margin-bottom:8px}
+.card p{font-size:12px;color:#94a3b8}
+.number{display:inline-flex;background:#263b57;border-radius:50%;width:35px;height:35px;align-items:center;justify-content:center;margin:4px;color:#93c5fd}
+button{background:#2563eb;color:white;border:0;padding:12px;border-radius:9px;font-size:14px}
+nav{display:flex;gap:8px;overflow:auto;padding:12px 0}
+nav button{white-space:nowrap;background:#334155}
+nav button.active{background:#2563eb}
+.panel{display:none}
+.panel.active{display:block}
+.note{color:#94a3b8;font-size:12px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+<h1>EUROMILLONES ANALYZER PRO</h1>
+<p>Laboratorio avanzado de análisis estadístico</p>
+</header>
+<main>
+<nav>
+<button class="active" onclick="show('inicio',this)">Inicio</button>
+<button onclick="show('historico',this)">Histórico</button>
+<button onclick="show('estadisticas',this)">Estadísticas</button>
+<button onclick="show('algoritmos',this)">Algoritmos</button>
+<button onclick="show('generador',this)">Generador</button>
+<button onclick="show('laboratorio',this)">Laboratorio</button>
+</nav>
+
+<section id="inicio" class="panel active">
+<h2>Panel principal</h2>
+<div class="grid">
+<div class="card"><strong>Histórico</strong><p>Base de datos de sorteos</p></div>
+<div class="card"><strong>Estadísticas</strong><p>Frecuencias y tendencias</p></div>
+<div class="card"><strong>Algoritmos</strong><p>Análisis matemático</p></div>
+<div class="card"><strong>Generador</strong><p>Combinaciones configurables</p></div>
+</div>
+<h2>Última combinación generada</h2>
+<div class="card">
+<p>Aún no hay combinaciones generadas.</p>
+</div>
+</section>
+
+<section id="historico" class="panel">
+<h2>Histórico de sorteos</h2>
+<div class="card">
+<p>La base de datos histórica todavía no está cargada.</p>
+<p>Incorporaremos resultados reales y verificables desde 2004.</p>
+</div>
+</section>
+
+<section id="estadisticas" class="panel">
+<h2>Análisis estadístico</h2>
+<div class="card">
+<p>Frecuencia de números, estrellas, retrasos, parejas y tríos.</p>
+<p>Esperando la incorporación del histórico real.</p>
+</div>
+</section>
+
+<section id="algoritmos" class="panel">
+<h2>Motor de algoritmos</h2>
+<div class="card">
+<p>Frecuencia histórica, frecuencia reciente, retrasos, equilibrio, Monte Carlo y algoritmos genéticos.</p>
+<p>Los modelos se desarrollarán y validarán por separado.</p>
+</div>
+</section>
+
+<section id="generador" class="panel">
+<h2>Generador de combinaciones</h2>
+<div class="card">
+<label for="cantidad">Cantidad de combinaciones</label><br><br>
+<input id="cantidad" type="number" min="1" max="100" value="5">
+<br><br>
+<button onclick="generar()">Generar combinaciones</button>
+<div id="resultado"></div>
+</div>
+</section>
+
+<section id="laboratorio" class="panel">
+<h2>Laboratorio de simulación</h2>
+<div class="card">
+<p>Compararemos algoritmos mediante simulaciones y pruebas retrospectivas.</p>
+<p>Este módulo todavía no contiene resultados.</p>
+</div>
+</section>
+
+<p class="note">Aviso: los sorteos son aleatorios. Los análisis históricos no predicen resultados futuros ni aumentan la probabilidad matemática de acertar.</p>
+</main>
+<script>
+function show(id,btn){
+document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+btn.classList.add('active');
+}
+function generar(){
+let n=Math.max(1,Math.min(100,Number(document.getElementById('cantidad').value)||1));
+let html='';
+for(let i=0;i<n;i++){
+let nums=Array.from({length:50},(_,j)=>j+1);
+let stars=Array.from({length:12},(_,j)=>j+1);
+nums.sort(()=>Math.random()-.5);
+stars.sort(()=>Math.random()-.5);
+let a=nums.slice(0,5).sort((x,y)=>x-y);
+let b=stars.slice(0,2).sort((x,y)=>x-y);
+html+='<p>Combinación '+(i+1)+'</p>'+a.map(x=>'<span class="number">'+x+'</span>').join('')+' ⭐ '+b.join(' - ');
+}
+document.getElementById('resultado').innerHTML=html;
+}
+</script>
+</body>
+</html>
