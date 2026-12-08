@@ -126,6 +126,18 @@ td,th{padding:9px 5px;border-bottom:1px solid #334155;text-align:center}
 <br><br>
 <button onclick="generar()">Generar combinaciones</button>
 <div id="resultado"></div>
+
+<div class="card">
+<h3>🔬 Comparador estadístico</h3>
+<p class="small">Introduce una combinación por línea. Separa los 5 números y las 2 estrellas con espacios. Usa | para separar números y estrellas.</p>
+
+<textarea id="combinacionesAnalisis" rows="10" style="width:100%;background:#0f172a;color:white;border:1px solid #475569;border-radius:8px;padding:12px" placeholder="14 17 31 39 44 | 09 10&#10;11 16 29 36 48 | 05 09"></textarea>
+
+<br>
+<button onclick="compararCombinaciones()">Analizar combinaciones</button>
+<div id="resultadoComparador"></div>
+</div>
+
 </div>
 <p class="small">Las frecuencias históricas no predicen los siguientes sorteos. Todas las combinaciones válidas tienen la misma probabilidad matemática de salir.</p>
 </section>
@@ -331,7 +343,103 @@ function elegirUnicos(max,cantidad,pesos){
   }
   return elegidos.sort((a,b)=>a-b);
 }
+function compararCombinaciones(){
+  if(!sorteos.length){
+    alert('Primero carga el histórico.');
+    return;
+  }
 
+  const texto=document.getElementById('combinacionesAnalisis').value.trim();
+  const lineas=texto.split(/\r?\n/).filter(x=>x.trim());
+  const salida=document.getElementById('resultadoComparador');
+
+  if(!lineas.length){
+    salida.innerHTML='<p>Introduce alguna combinación.</p>';
+    return;
+  }
+
+  const frecuencia=Array(51).fill(0);
+  const retraso=Array(51).fill(0);
+  const parejas={};
+
+  sorteos.forEach(s=>{
+    s.nums.forEach(n=>frecuencia[n]++);
+    for(let i=0;i<5;i++){
+      for(let j=i+1;j<5;j++){
+        const clave=s.nums[i]+'-'+s.nums[j];
+        parejas[clave]=(parejas[clave]||0)+1;
+      }
+    }
+  });
+
+  for(let n=1;n<=50;n++){
+    for(let i=sorteos.length-1;i>=0;i--){
+      if(sorteos[i].nums.includes(n)) break;
+      retraso[n]++;
+    }
+  }
+
+  let resultados=[];
+
+  lineas.forEach((linea,i)=>{
+    const partes=linea.split('|');
+    if(partes.length!==2) return;
+
+    const nums=partes[0].trim().split(/\s+/).map(Number);
+    const estrellas=partes[1].trim().split(/\s+/).map(Number);
+
+    if(nums.length!==5||estrellas.length!==2) return;
+    if(nums.some(n=>!Number.isInteger(n)||n<1||n>50)||
+       estrellas.some(n=>!Number.isInteger(n)||n<1||n>12)) return;
+    if(new Set(nums).size!==5||new Set(estrellas).size!==2) return;
+
+    let frecuenciaMedia=nums.reduce((s,n)=>s+frecuencia[n],0)/5;
+    let retrasoMedio=nums.reduce((s,n)=>s+retraso[n],0)/5;
+    let frecuenciaParejas=0;
+
+    for(let a=0;a<5;a++){
+      for(let b=a+1;b<5;b++){
+        const clave=Math.min(nums[a],nums[b])+'-'+Math.max(nums[a],nums[b]);
+        frecuenciaParejas+=parejas[clave]||0;
+      }
+    }
+    frecuenciaParejas/=10;
+
+    const pares=nums.filter(n=>n%2===0).length;
+    const decenas=new Set(nums.map(n=>Math.floor((n-1)/10))).size;
+
+    const puntuacion=
+      frecuenciaMedia*0.4+
+      retrasoMedio*0.2+
+      frecuenciaParejas*0.3+
+      decenas*2+
+      (pares===2||pares===3?5:0);
+
+    resultados.push({
+      nombre:i+1,nums:nums.slice().sort((a,b)=>a-b),
+      estrellas:estrellas.slice().sort((a,b)=>a-b),
+      frecuenciaMedia,retrasoMedio,frecuenciaParejas,
+      pares,decenas,puntuacion
+    });
+  });
+
+  resultados.sort((a,b)=>b.puntuacion-a.puntuacion);
+
+  if(!resultados.length){
+    salida.innerHTML='<p>No hay combinaciones válidas. Comprueba el formato.</p>';
+    return;
+  }
+
+  let html='<p>Combinaciones válidas: '+resultados.length+'</p>';
+  html+='<table><tr><th>Origen</th><th>Números</th><th>Estrellas</th><th>Frecuencia media</th><th>Retraso medio</th><th>Parejas</th><th>Pares</th><th>Decenas</th><th>Puntuación</th></tr>';
+
+  resultados.forEach(r=>{
+    html+='<tr><td>'+r.nombre+'</td><td>'+r.nums.join(' - ')+'</td><td>'+r.estrellas.join(' - ')+'</td><td>'+r.frecuenciaMedia.toFixed(1)+'</td><td>'+r.retrasoMedio.toFixed(1)+'</td><td>'+r.frecuenciaParejas.toFixed(1)+'</td><td>'+r.pares+'</td><td>'+r.decenas+'</td><td>'+r.puntuacion.toFixed(2)+'</td></tr>';
+  });
+
+  html+='</table>';
+  salida.innerHTML=html;
+}
 function generar(){
   if(!sorteos.length){
     document.getElementById('resultado').innerHTML='<p class="small">Primero tienes que cargar el histórico.</p>';
