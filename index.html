@@ -470,7 +470,11 @@ async function iniciarRetrospectiva(){
    const historico=sorteos.slice(0,idx),objetivo=sorteos[idx],stats=contarHistorico(historico),cache=pesosFrecuencia(historico,stats);
    const sets={nums:new Set(objetivo.nums),stars:new Set(objetivo.stars)};
    const metodosPreparados={};
-   for(const m of METODOS)metodosPreparados[m.id]=null;
+   // Preparar una función generadora por método para este sorteo histórico.
+   // Así cada método utiliza exclusivamente los datos anteriores al sorteo evaluado.
+   for(const m of METODOS){
+    metodosPreparados[m.id]=prepararGenerador(m.id,historico,stats,cache);
+   }
    let porHacer=rep*METODOS.length,contador=0;
    while(contador<porHacer){
     if(trabajo.cancelado)throw new Error('cancelada');
