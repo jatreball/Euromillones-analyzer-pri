@@ -3,763 +3,579 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101827">
-<title>EuroMillones Analyzer PRO</title>
+<meta name="theme-color" content="#f4f7fb">
+<title>EuroMillones Analyzer PRO 2.0</title>
 <style>
+:root{--navy:#14243a;--blue:#2563eb;--teal:#0f9f91;--ink:#172033;--muted:#64748b;--line:#dbe4ef;--bg:#f4f7fb;--card:#fff;--soft:#eaf1f8;--gold:#eab54b;--red:#b45353}
 *{box-sizing:border-box}
-body{margin:0;background:#101827;color:#f1f5f9;font-family:Arial}
-header{padding:22px;background:#17263a}
-h1{font-size:23px;color:#60a5fa}
-header p,.muted{color:#94a3b8;font-size:13px}
-main{padding:16px;max-width:800px;margin:auto}
-nav{display:flex;gap:7px;overflow:auto;padding:12px 0}
-button{background:#2563eb;color:white;border:0;border-radius:9px;padding:12px;font-size:14px;margin:4px 2px}
-nav button{background:#334155;white-space:nowrap}
-nav button.active{background:#2563eb}
-.panel{display:none}
-.panel.active{display:block}
-.card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:15px;margin:12px 0}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-h2{font-size:19px}
-input{max-width:100%;padding:10px;border-radius:7px;margin:8px 0}
-table{width:100%;border-collapse:collapse;font-size:13px}
-td,th{padding:9px 5px;border-bottom:1px solid #334155;text-align:center}
-.ball{display:inline-flex;width:35px;height:35px;border-radius:50%;background:#263b57;color:#93c5fd;align-items:center;justify-content:center;margin:3px}
-.star{background:#765b20;color:#ffe08a}
-.good{color:#4ade80}
-.small{font-size:12px;color:#94a3b8;line-height:1.6}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif;line-height:1.45}
+header{background:linear-gradient(120deg,#14243a,#1e4960);color:#fff;padding:22px 18px}
+.header-inner,main{max-width:1100px;margin:auto}
+header h1{font-size:23px;margin:0 0 5px;letter-spacing:.3px}
+header p{margin:0;color:#d4e4ee;font-size:13px}
+main{padding:14px}
+nav{display:flex;gap:7px;overflow-x:auto;padding:12px 0 15px;position:sticky;top:0;background:var(--bg);z-index:5}
+nav button{white-space:nowrap;background:#e4ebf3;color:#23364d;border:1px solid var(--line);padding:10px 13px}
+nav button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+button{border:0;border-radius:9px;padding:11px 14px;background:var(--blue);color:#fff;font-weight:600;cursor:pointer;margin:4px 3px 4px 0}
+button.secondary{background:#e8eef5;color:#23364d;border:1px solid var(--line)}
+button.teal{background:var(--teal)}
+button.danger{background:#a94444}
+button:disabled{opacity:.5;cursor:not-allowed}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 3px 12px #17203308}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat strong{font-size:25px;color:var(--navy);display:block}
+.stat span{font-size:12px;color:var(--muted)}
+h2{font-size:20px;margin:10px 0 14px;color:var(--navy)}
+h3{font-size:16px;margin:0 0 10px;color:var(--navy)}
+p{margin:7px 0}
+.small,.muted{font-size:12px;color:var(--muted);line-height:1.55}
+label{font-weight:600;font-size:13px;display:inline-block;margin:7px 5px 3px 0}
+input,select,textarea{font:inherit;border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#fff;color:var(--ink);max-width:100%}
+input[type=number]{width:120px}
+textarea{width:100%;min-height:130px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0;min-width:500px}
+th,td{padding:9px 7px;border-bottom:1px solid var(--line);text-align:center}
+th{background:#edf3f8;color:#263c54;position:sticky;top:0}
+.table-wrap{overflow:auto;max-width:100%}
+.ball{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#e5edf8;color:#17416d;font-weight:700;margin:3px;font-size:13px}
+.ball.star{background:#fff1cf;color:#815b08}
+.combo{border:1px solid var(--line);border-radius:11px;padding:12px;margin:9px 0;background:#fbfdff}
+.combo-title{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:5px}
+.notice{background:#edf7f6;border-left:4px solid var(--teal);padding:11px 13px;border-radius:7px;font-size:13px}
+.warning{background:#fff7e8;border-left:4px solid var(--gold);padding:11px 13px;border-radius:7px;font-size:13px}
+.progress{height:10px;background:#e5eaf0;border-radius:20px;overflow:hidden;margin:10px 0}
+.progress>div{height:100%;width:0;background:var(--teal);transition:width .15s}
+.actions{display:flex;flex-wrap:wrap;gap:5px}
+.hidden{display:none!important}
+.tag{display:inline-block;padding:3px 8px;border-radius:20px;background:#e8eef5;font-size:11px;color:#42566e}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+@media(max-width:600px){header{padding:18px 15px}main{padding:10px}nav{margin:0 -10px;padding-left:10px;padding-right:10px}.card{padding:13px}table{font-size:12px}th,td{padding:7px 5px}}
 </style>
 </head>
 <body>
-<header>
-<h1>EUROMILLONES ANALYZER PRO</h1>
-<p>Motor de análisis estadístico</p>
-</header>
+<header><div class="header-inner">
+<h1>EUROMILLONES ANALYZER PRO 2.0</h1>
+<p>Estadística, generación, experimentos y comparación retrospectiva</p>
+</div></header>
 <main>
-<nav>
-<button class="active" onclick="show('inicio',this)">Inicio</button>
-<button onclick="show('datos',this)">Histórico</button>
-<button onclick="show('estadisticas',this)">Estadísticas</button>
-<button onclick="show('parejas',this)">Parejas</button>
-<button onclick="show('generador',this)">Generador</button>
-<button onclick="show('retrospectiva',this)">Prueba retrospectiva</button>
+<nav id="nav">
+<button class="active" data-panel="inicio">Inicio</button>
+<button data-panel="datos">Histórico</button>
+<button data-panel="estadisticas">Estadísticas</button>
+<button data-panel="generador">Generador</button>
+<button data-panel="analizador">Analizador</button>
+<button data-panel="retrospectiva">Retrospectiva</button>
+<button data-panel="experimentos">Experimentos</button>
+<button data-panel="copias">Copias</button>
 </nav>
+
 <section id="inicio" class="panel active">
 <h2>Panel de control</h2>
 <div class="grid">
-<div class="card"><strong id="total">0</strong><p>Sorteos cargados</p></div>
-<div class="card"><strong id="estado">Sin datos</strong><p>Estado del histórico</p></div>
-<div class="card"><strong>50</strong><p>Números principales</p></div>
-<div class="card"><strong>12</strong><p>Estrellas</p></div>
+<div class="card stat"><strong id="totalSorteos">0</strong><span>Sorteos cargados</span></div>
+<div class="card stat"><strong id="totalExperimentos">0</strong><span>Experimentos guardados</span></div>
+<div class="card stat"><strong id="ultimaFecha">—</strong><span>Último sorteo del histórico</span></div>
+<div class="card stat"><strong>5</strong><span>Métodos de generación</span></div>
 </div>
 <div class="card">
-<h3>Motor estadístico PRO</h3>
-<p class="small">Histórico, frecuencias, retrasos, parejas y generación ponderada.</p>
-<p class="good">Preparado para analizar datos reales.</p>
+<h3>Estado del proyecto</h3>
+<p id="estadoHistorico" class="muted">Carga el histórico para empezar.</p>
+<div class="notice">Los resultados históricos sirven para analizar y comparar métodos, pero no permiten predecir el siguiente sorteo. Todas las combinaciones válidas tienen la misma probabilidad matemática.</div>
+</div>
+<div class="card">
+<h3>Experimento original de 50 combinaciones</h3>
+<p>Bloque del 8 de diciembre de 2026 · Método «Equilibrio entre números».</p>
+<p class="warning">El listado original completo no está disponible en este momento. Se mantiene como experimento pendiente de recuperar y no se sustituye por combinaciones inventadas.</p>
+</div>
+<div class="card">
+<h3>Último experimento guardado</h3>
+<div id="resumenUltimo" class="muted">Todavía no hay experimentos guardados.</div>
 </div>
 </section>
+
 <section id="datos" class="panel">
-<h2>Base histórica</h2>
+<h2>Histórico de sorteos</h2>
 <div class="card">
-<p>Puedes cargar el histórico completo desde GitHub o importar un archivo CSV propio.</p>
-<button onclick="cargarHistorico()">Cargar histórico completo desde GitHub</button>
-<p class="small">Histórico de Lotoideas: resultados desde 2004. Se descarga directamente desde el repositorio.</p>
-<p>O importar un archivo CSV con columnas: fecha,n1,n2,n3,n4,n5,e1,e2</p>
-<input type="file" id="archivo" accept=".csv,.txt">
-<br>
-<button onclick="importar()">Importar histórico</button>
-<p id="mensaje" class="small">Todavía no hay sorteos cargados.</p>
+<p>Carga el histórico desde GitHub o importa un CSV con columnas: fecha,n1,n2,n3,n4,n5,e1,e2.</p>
+<button onclick="cargarHistorico()">Cargar histórico desde GitHub</button>
+<br><label for="archivoCSV">Importar CSV</label><br>
+<input type="file" id="archivoCSV" accept=".csv,.txt">
+<button onclick="importarCSV()">Importar archivo</button>
+<p id="mensajeDatos" class="small">Todavía no hay sorteos cargados.</p>
+<button class="secondary" onclick="descargarPlantilla()">Descargar plantilla CSV</button>
 </div>
-<div class="card">
-<button onclick="descargarPlantilla()">Descargar plantilla CSV</button>
-<p class="small">Puedes rellenarla con resultados oficiales. Se comprobarán los números y las estrellas.</p>
-</div>
+<div class="card"><h3>Últimos sorteos cargados</h3><div id="tablaUltimos" class="table-wrap muted">Carga el histórico para ver los resultados.</div></div>
 </section>
+
 <section id="estadisticas" class="panel">
 <h2>Frecuencias y retrasos</h2>
-<div class="card">
-<h3>Números principales</h3>
-<div id="tablaNumeros" class="small">Importa el histórico para calcular.</div>
+<div class="card"><h3>Números principales</h3><div id="tablaNumeros" class="table-wrap muted">Esperando histórico.</div></div>
+<div class="card"><h3>Estrellas</h3><div id="tablaEstrellas" class="table-wrap muted">Esperando histórico.</div></div>
+<div class="grid">
+<div class="card"><h3>10 más frecuentes</h3><div id="calientes" class="table-wrap"></div></div>
+<div class="card"><h3>10 menos frecuentes</h3><div id="frios" class="table-wrap"></div></div>
+<div class="card"><h3>10 más atrasados</h3><div id="atrasados" class="table-wrap"></div></div>
 </div>
-<div class="card">
-<h3>Estrellas</h3>
-<div id="tablaEstrellas" class="small">Esperando datos.</div>
-</div>
-
-<div class="card">
-<h3>🔥 Números calientes</h3>
-<div id="calientes" class="small">Esperando datos.</div>
-</div>
-
-<div class="card">
-<h3>❄️ Números fríos</h3>
-<div id="frios" class="small">Esperando datos.</div>
-</div>
-
-<div class="card">
-<h3>⏳ Números más atrasados</h3>
-<div id="atrasados" class="small">Esperando datos.</div>
-</div>
-
-<div class="card">
-<h3>⭐ Análisis de estrellas</h3>
-<div id="analisisEstrellas" class="small">Esperando datos.</div>
-</div>
+<div class="card"><h3>Parejas más frecuentes</h3><div id="tablaParejas" class="table-wrap"></div></div>
 </section>
-<section id="parejas" class="panel">
-<h2>Parejas más frecuentes</h2>
-<div class="card">
-<div id="tablaParejas" class="small">Importa el histórico para calcular parejas.</div>
-</div>
-</section>
+
 <section id="generador" class="panel">
-<h2>Generador estadístico</h2>
+<h2>Generador de combinaciones</h2>
 <div class="card">
-<label>Cantidad de combinaciones</label><br>
+<label for="cantidad">Cantidad (1 a 100)</label><br>
 <input id="cantidad" type="number" min="1" max="100" value="10">
-<br>
-<label>Estrategia</label><br>
+<br><label for="modo">Método</label><br>
 <select id="modo">
 <option value="ponderado">Frecuencia histórica ponderada</option>
 <option value="equilibrado">Equilibrio entre números</option>
 <option value="aleatorio">Aleatorio puro</option>
-<option value="inteligente">Combinado inteligente</option>
+<option value="inteligente1">Combinado inteligente 1.0</option>
+<option value="inteligente2">Combinado inteligente 2.0</option>
 </select>
-<br><br>
-<button onclick="generar()">Generar combinaciones</button>
-<div id="resultado"></div>
-
-<div class="card">
-<h3>🔬 Comparador estadístico</h3>
-<p class="small">Introduce una combinación por línea. Separa los 5 números y las 2 estrellas con espacios. Usa | para separar números y estrellas.</p>
-
-<textarea id="combinacionesAnalisis" rows="10" style="width:100%;background:#0f172a;color:white;border:1px solid #475569;border-radius:8px;padding:12px" placeholder="14 17 31 39 44 | 09 10&#10;11 16 29 36 48 | 05 09"></textarea>
-
-<br>
-<button onclick="compararCombinaciones()">Analizar combinaciones</button>
-<div id="resultadoComparador"></div>
+<br><button onclick="generarCombinaciones()">Generar combinaciones</button>
+<button class="secondary" onclick="exportarCombinaciones()">Exportar resultado a CSV</button>
+<div id="resultadoGenerador"></div>
 </div>
-
-</div>
-<p class="small">Las frecuencias históricas no predicen los siguientes sorteos. Todas las combinaciones válidas tienen la misma probabilidad matemática de salir.</p>
 </section>
+
+<section id="analizador" class="panel">
+<h2>Analizador de combinaciones</h2>
+<div class="card">
+<p class="small">Introduce una combinación por línea. Separa los cinco números y las dos estrellas con espacios y utiliza | para separar ambos grupos.</p>
+<textarea id="textoAnalizador" placeholder="06 17 23 37 44 | 02 03&#10;11 16 29 36 48 | 05 09"></textarea>
+<button onclick="analizarManual()">Analizar combinaciones</button>
+<div id="resultadoAnalizador"></div>
+</div>
+</section>
+
 <section id="retrospectiva" class="panel">
 <h2>Prueba retrospectiva</h2>
 <div class="card">
-<p class="small">
-Evaluación de los últimos 100 sorteos utilizando exclusivamente los resultados anteriores a cada sorteo.
-</p>
-<button onclick="ejecutarRetrospectiva()">Ejecutar prueba retrospectiva</button>
+<p class="small">Cada combinación se genera utilizando únicamente los sorteos anteriores al sorteo que se está evaluando. La prueba puede tardar, especialmente en móviles.</p>
+<label for="cantidadSorteos">Sorteos a evaluar</label><br>
+<select id="cantidadSorteos">
+<option value="100">100</option><option value="200">200</option><option value="500">500</option><option value="1000">1.000</option>
+</select>
+<br><label for="repeticiones">Combinaciones por método y sorteo</label><br>
+<select id="repeticiones">
+<option value="100">100</option><option value="500">500</option><option value="1000">1.000</option><option value="5000">5.000</option>
+</select>
+<p id="estimacion" class="notice">Carga el histórico para calcular el tamaño de la prueba.</p>
+<button id="btnRetrospectiva" onclick="iniciarRetrospectiva()">Iniciar retrospectiva</button>
+<button id="btnCancelar" class="danger hidden" onclick="cancelarRetrospectiva()">Cancelar prueba</button>
+<div class="progress"><div id="barraProgreso"></div></div>
+<p id="estadoRetrospectiva" class="small"></p>
 <div id="resultadoRetrospectiva"></div>
 </div>
 </section>
+
+<section id="experimentos" class="panel">
+<h2>Experimentos guardados</h2>
+<div class="card">
+<p class="small">Los experimentos se guardan en este navegador. Se pueden perder si borras los datos del navegador o cambias de dispositivo; descarga una copia de seguridad periódicamente.</p>
+<div id="listaExperimentos">Todavía no hay experimentos guardados.</div>
+</div>
+</section>
+
+<section id="copias" class="panel">
+<h2>Copias de seguridad</h2>
+<div class="card">
+<p>Exporta tus experimentos guardados a un archivo JSON para conservarlos o trasladarlos a otro móvil.</p>
+<button onclick="exportarCopia()">Descargar copia de seguridad</button>
+<hr>
+<label for="archivoCopia">Importar copia JSON</label><br>
+<input type="file" id="archivoCopia" accept=".json,application/json">
+<button onclick="importarCopia()">Importar copia</button>
+<p id="mensajeCopia" class="small"></p>
+</div>
+</section>
 </main>
+
 <script>
+'use strict';
 let sorteos=[];
+let ultimoGenerado=[];
+let experimentos=leerExperimentos();
+let tareaRetrospectiva=null;
+const METODOS=[
+ {id:'ponderado',nombre:'Frecuencia ponderada'},
+ {id:'equilibrado',nombre:'Equilibrio entre números'},
+ {id:'aleatorio',nombre:'Aleatorio puro'},
+ {id:'inteligente1',nombre:'Combinado inteligente 1.0'},
+ {id:'inteligente2',nombre:'Combinado inteligente 2.0'}
+];
+const URL_HISTORICO='https://raw.githubusercontent.com/jatreball/Euromillones-analyzer-pri/refs/heads/main/Lotoideas.com%20-%20Hist%C3%B3rico%20de%20Resultados%20-%20Euromillones%20-%202004%20a%20202X.csv';
 
-function show(id,btn){
-  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
-  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  btn.classList.add('active');
-}
+document.getElementById('nav').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-panel]'); if(!b)return;
+ document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));
+ document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.panel));
+});
+document.getElementById('cantidadSorteos').addEventListener('change',actualizarEstimacion);
+document.getElementById('repeticiones').addEventListener('change',actualizarEstimacion);
 
-function descargarPlantilla(){
-  let csv='fecha,n1,n2,n3,n4,n5,e1,e2\n2026-01-01,3,12,19,27,45,2,8\n';
-  let a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
-  a.download='plantilla_euromillones.csv';
-  a.click();
-  URL.revokeObjectURL(a.href);
-}
-
-async function cargarHistorico(){
-  const mensaje=document.getElementById('mensaje');
-  mensaje.textContent='Descargando histórico desde GitHub...';
-  const url='https://raw.githubusercontent.com/jatreball/Euromillones-analyzer-pri/refs/heads/main/Lotoideas.com%20-%20Hist%C3%B3rico%20de%20Resultados%20-%20Euromillones%20-%202004%20a%20202X.csv';
-  try{
-    const respuesta=await fetch(url);
-    if(!respuesta.ok) throw new Error('GitHub no ha podido entregar el CSV (HTTP '+respuesta.status+').');
-    const texto=(await respuesta.text()).replace(/^\uFEFF/,'');
-    const lineas=texto.split(/\r?\n/);
-    const nuevos=[];
-    for(let i=1;i<lineas.length;i++){
-      const linea=lineas[i].trim();
-      if(!linea) continue;
-      const c=linea.split(',');
-      const nums=c.slice(1,6).map(x=>Number((x||'').trim()));
-      const stars=c.slice(7,9).map(x=>Number((x||'').trim()));
-      const fecha=(c[0]||'').trim();
-      if(nums.length!==5 || stars.length!==2 ||
-        nums.some(x=>!Number.isInteger(x)||x<1||x>50) ||
-        stars.some(x=>!Number.isInteger(x)||x<1||x>12) ||
-        new Set(nums).size!==5 || new Set(stars).size!==2) continue;
-      nuevos.push({fecha,nums:nums.sort((a,b)=>a-b),stars:stars.sort((a,b)=>a-b)});
-    }
-    if(!nuevos.length) throw new Error('No se encontraron sorteos válidos en el CSV.');
-    sorteos=nuevos.reverse();
-    actualizar();
-    mensaje.textContent='¡Histórico cargado correctamente! '+sorteos.length+' sorteos importados.';
-  }catch(e){
-    mensaje.textContent='Error al cargar el histórico: '+e.message;
-  }
-}
-  function importar(){
-  const archivo=document.getElementById('archivo').files[0];
-  const mensaje=document.getElementById('mensaje');
-  if(!archivo){
-    mensaje.textContent='Selecciona primero un archivo CSV.';
-    return;
-  }
-  const lector=new FileReader();
-  lector.onload=function(){
-    const lineas=String(lector.result).replace(/^\uFEFF/,'').split(/\r?\n/);
-    const nuevos=[];
-    for(let i=1;i<lineas.length;i++){
-      const c=lineas[i].trim().split(',');
-      if(c.length<8) continue;
-      const nums=c.slice(1,6).map(Number);
-      const stars=c.slice(6,8).map(Number);
-      if(nums.length!==5||stars.length!==2) continue;
-      if(nums.some(x=>!Number.isInteger(x)||x<1||x>50)||
-         stars.some(x=>!Number.isInteger(x)||x<1||x>12)) continue;
-      if(new Set(nums).size!==5||new Set(stars).size!==2) continue;
-      nuevos.push({fecha:c[0],nums:nums.sort((a,b)=>a-b),stars:stars.sort((a,b)=>a-b)});
-    }
-    if(!nuevos.length){
-      mensaje.textContent='No se encontraron resultados válidos. Comprueba el formato del CSV.';
-      return;
-    }
-    sorteos=nuevos;
-    actualizar();
-    mensaje.textContent='Importados '+sorteos.length+' sorteos correctamente.';
-  };
-  lector.readAsText(archivo);
-}
-
-function actualizar(){
-  document.getElementById('total').textContent=sorteos.length;
-  document.getElementById('estado').textContent=sorteos.length?'Datos cargados':'Sin datos';
-  calcularEstadisticas();
-}
-
-function calcularEstadisticas(){
-  if(!sorteos.length) return;
-  const f=Array(51).fill(0);
-  const r=Array(51).fill(0);
-  const fe=Array(13).fill(0);
-  const re=Array(13).fill(0);
-
-  sorteos.forEach(s=>{
-    s.nums.forEach(n=>f[n]++);
-    s.stars.forEach(n=>fe[n]++);
-  });
-
-  for(let n=1;n<=50;n++){
-    for(let i=sorteos.length-1;i>=0;i--){
-      if(sorteos[i].nums.includes(n)) break;
-      r[n]++;
-    }
-  }
-  for(let n=1;n<=12;n++){
-    for(let i=sorteos.length-1;i>=0;i--){
-      if(sorteos[i].stars.includes(n)) break;
-      re[n]++;
-    }
-  }
-
-  let html='<table><tr><th>Número</th><th>Apariciones</th><th>Retraso</th></tr>';
-  for(let n=1;n<=50;n++){
-    html+='<tr><td>'+n+'</td><td>'+f[n]+'</td><td>'+r[n]+'</td></tr>';
-  }
-  html+='</table>';
-  document.getElementById('tablaNumeros').innerHTML=html;
-
-  html='<table><tr><th>Estrella</th><th>Apariciones</th><th>Retraso</th></tr>';
-  for(let n=1;n<=12;n++){
-    html+='<tr><td>'+n+'</td><td>'+fe[n]+'</td><td>'+re[n]+'</td></tr>';
-  }
-  html+='</table>';
-  document.getElementById('tablaEstrellas').innerHTML=html;
-
-  calcularAvanzado(f,fe,r,re);
-calcularParejas(f);
-}
-function calcularAvanzado(f,fe,r,re){
-  function crearTabla(datos,tipo){
-    return '<table><tr><th>Número</th><th>Apariciones</th><th>Retraso</th></tr>'+
-      datos.map(n=>'<tr><td>'+n+'</td><td>'+tipo.f[n]+'</td><td>'+tipo.r[n]+'</td></tr>').join('')+
-      '</table>';
-  }
-
-  const numeros=Array.from({length:50},(_,i)=>i+1);
-  const estrellas=Array.from({length:12},(_,i)=>i+1);
-
-  const calientes=numeros.slice().sort((a,b)=>f[b]-f[a]).slice(0,10);
-  const frios=numeros.slice().sort((a,b)=>f[a]-f[b]).slice(0,10);
-  const atrasados=numeros.slice().sort((a,b)=>r[b]-r[a]).slice(0,10);
-
-  document.getElementById('calientes').innerHTML=crearTabla(calientes,{f,r});
-  document.getElementById('frios').innerHTML=crearTabla(frios,{f,r});
-  document.getElementById('atrasados').innerHTML=crearTabla(atrasados,{f,r});
-
-  const estrellasCalientes=estrellas.slice().sort((a,b)=>fe[b]-fe[a]).slice(0,6);
-  const estrellasFrias=estrellas.slice().sort((a,b)=>fe[a]-fe[b]).slice(0,6);
-  const estrellasAtrasadas=estrellas.slice().sort((a,b)=>re[b]-re[a]).slice(0,6);
-
-  let html='<h4>🔥 Estrellas calientes</h4>';
-  html+=crearTabla(estrellasCalientes,{f:fe,r:re});
-  html+='<h4>❄️ Estrellas frías</h4>';
-  html+=crearTabla(estrellasFrias,{f:fe,r:re});
-  html+='<h4>⏳ Estrellas atrasadas</h4>';
-  html+=crearTabla(estrellasAtrasadas,{f:fe,r:re});
-
-  document.getElementById('analisisEstrellas').innerHTML=html;
-      }
-function calcularParejas(f){
-  const parejas={};
-  sorteos.forEach(s=>{
-    for(let i=0;i<5;i++){
-      for(let j=i+1;j<5;j++){
-        const clave=s.nums[i]+'-'+s.nums[j];
-        parejas[clave]=(parejas[clave]||0)+1;
-      }
-    }
-  });
-  const orden=Object.entries(parejas).sort((a,b)=>b[1]-a[1]).slice(0,30);
-  let html='<table><tr><th>Pareja</th><th>Veces</th></tr>';
-  orden.forEach(p=>{
-    html+='<tr><td>'+p[0]+'</td><td>'+p[1]+'</td></tr>';
-  });
-  html+='</table>';
-  document.getElementById('tablaParejas').innerHTML=html;
-}
-
+function escapar(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function leerExperimentos(){try{return JSON.parse(localStorage.getItem('euromillones_pro_20_experimentos')||'[]');}catch(e){return [];}}
+function guardarExperimentos(){try{localStorage.setItem('euromillones_pro_20_experimentos',JSON.stringify(experimentos));actualizarPanelExperimentos();return true;}catch(e){alert('No se han podido guardar los experimentos. Puede que el almacenamiento del navegador esté lleno.');return false;}}
+function cambiarPanel(id){const b=document.querySelector('nav button[data-panel="'+id+'"]');if(b)b.click();}
 function elegirUnicos(max,cantidad,pesos){
-  const disponibles=[];
-  for(let n=1;n<=max;n++) disponibles.push(n);
-  const elegidos=[];
-  while(elegidos.length<cantidad&&disponibles.length){
-    let indice=0;
-    if(pesos){
-      const total=disponibles.reduce((s,n)=>s+pesos[n],0);
-      let aleatorio=Math.random()*total;
-      for(let i=0;i<disponibles.length;i++){
-        aleatorio-=pesos[disponibles[i]];
-        if(aleatorio<=0){indice=i;break;}
-      }
-    }else{
-      indice=Math.floor(Math.random()*disponibles.length);
-    }
-    elegidos.push(disponibles.splice(indice,1)[0]);
-  }
-  return elegidos.sort((a,b)=>a-b);
+ const disponibles=Array.from({length:max},(_,i)=>i+1),elegidos=[];
+ while(elegidos.length<cantidad){
+  let idx=0;
+  if(pesos){let total=disponibles.reduce((s,n)=>s+pesos[n],0),r=Math.random()*total;
+   for(let i=0;i<disponibles.length;i++){r-=pesos[disponibles[i]];if(r<=0){idx=i;break;}}
+  }else idx=Math.floor(Math.random()*disponibles.length);
+  elegidos.push(disponibles.splice(idx,1)[0]);
+ }
+ return elegidos.sort((a,b)=>a-b);
 }
-function compararCombinaciones(){
-  if(!sorteos.length){
-    alert('Primero carga el histórico.');
-    return;
-  }
-
-  const texto=document.getElementById('combinacionesAnalisis').value.trim();
-  const lineas=texto.split(/\r?\n/).filter(x=>x.trim());
-  const salida=document.getElementById('resultadoComparador');
-
-  if(!lineas.length){
-    salida.innerHTML='<p>Introduce alguna combinación.</p>';
-    return;
-  }
-
-const frecuencia=Array(51).fill(0);
-const retraso=Array(51).fill(0);
-const frecuenciaEstrellas=Array(13).fill(0);
-const retrasoEstrellas=Array(13).fill(0);
-const parejas={};
-
-sorteos.forEach(s=>{
-  s.nums.forEach(n=>frecuencia[n]++);
-  s.stars.forEach(n=>frecuenciaEstrellas[n]++);
-
-  for(let i=0;i<5;i++){
-    for(let j=i+1;j<5;j++){
-      const clave=s.nums[i]+'-'+s.nums[j];
-      parejas[clave]=(parejas[clave]||0)+1;
-    }
-  }
-});
-
-for(let n=1;n<=50;n++){
-  for(let i=sorteos.length-1;i>=0;i--){
-    if(sorteos[i].nums.includes(n)) break;
-    retraso[n]++;
-  }
+function contarHistorico(h){
+ const f=Array(51).fill(0),fe=Array(13).fill(0),parejas={};
+ h.forEach(s=>{s.nums.forEach(n=>f[n]++);s.stars.forEach(n=>fe[n]++);
+  for(let i=0;i<5;i++)for(let j=i+1;j<5;j++){const k=s.nums[i]+'-'+s.nums[j];parejas[k]=(parejas[k]||0)+1;}
+ });
+ const r=Array(51).fill(0),re=Array(13).fill(0);
+ for(let n=1;n<=50;n++){for(let i=h.length-1;i>=0;i--){if(h[i].nums.includes(n))break;r[n]++;}}
+ for(let n=1;n<=12;n++){for(let i=h.length-1;i>=0;i--){if(h[i].stars.includes(n))break;re[n]++;}}
+ return {f,fe,r,re,parejas};
 }
-
-for(let n=1;n<=12;n++){
-  for(let i=sorteos.length-1;i>=0;i--){
-    if(sorteos[i].stars.includes(n)) break;
-    retrasoEstrellas[n]++;
-  }
+function pesosFrecuencia(h,stats){
+ const pn=Array(51).fill(1),pe=Array(13).fill(1);
+ for(let n=1;n<=50;n++)pn[n]=stats.f[n]+1;
+ for(let n=1;n<=12;n++)pe[n]=stats.fe[n]+1;
+ return {pn,pe};
 }
-
-let resultados=[];
-
-  lineas.forEach((linea,i)=>{
-    const partes=linea.split('|');
-    if(partes.length!==2) return;
-
-    const nums=partes[0].trim().split(/\s+/).map(Number);
-    const estrellas=partes[1].trim().split(/\s+/).map(Number);
-
-    if(nums.length!==5||estrellas.length!==2) return;
-    if(nums.some(n=>!Number.isInteger(n)||n<1||n>50)||
-       estrellas.some(n=>!Number.isInteger(n)||n<1||n>12)) return;
-    if(new Set(nums).size!==5||new Set(estrellas).size!==2) return;
-
-    let frecuenciaMedia=nums.reduce((s,n)=>s+frecuencia[n],0)/5;
-    let retrasoMedio=nums.reduce((s,n)=>s+retraso[n],0)/5;
-    let frecuenciaParejas=0;
-
-    for(let a=0;a<5;a++){
-      for(let b=a+1;b<5;b++){
-        const clave=Math.min(nums[a],nums[b])+'-'+Math.max(nums[a],nums[b]);
-        frecuenciaParejas+=parejas[clave]||0;
-      }
-    }
-    frecuenciaParejas/=10;
-
-    const pares=nums.filter(n=>n%2===0).length;
-    const decenas=new Set(nums.map(n=>Math.floor((n-1)/10))).size;
-    
-const frecuenciaMediaEstrellas=estrellas.reduce((s,n)=>s+frecuenciaEstrellas[n],0)/2;
-const retrasoMedioEstrellas=estrellas.reduce((s,n)=>s+retrasoEstrellas[n],0)/2;
-const puntuacion=
-  (frecuenciaMedia/300)*20+
-  (retrasoMedio/50)*10+
-  (frecuenciaParejas/30)*20+
-  ((pares===2||pares===3)?15:5)+
-  (decenas/5)*10+
-  (frecuenciaMediaEstrellas/150)*15+
-  (retrasoMedioEstrellas/50)*10;
-
-resultados.push({
-    
-      nombre:i+1,nums:nums.slice().sort((a,b)=>a-b),
-      estrellas:estrellas.slice().sort((a,b)=>a-b),
-      frecuenciaMedia,retrasoMedio,frecuenciaParejas,
-frecuenciaMediaEstrellas,retrasoMedioEstrellas,
-pares,decenas,puntuacion
-    });
-  });
-
-  resultados.sort((a,b)=>b.puntuacion-a.puntuacion);
-
-  if(!resultados.length){
-    salida.innerHTML='<p>No hay combinaciones válidas. Comprueba el formato.</p>';
-    return;
-  }
-
-  let html='<p>Combinaciones válidas: '+resultados.length+'</p>';
-html+='<table><tr><th>Origen</th><th>Números</th><th>Estrellas</th><th>Frec. números</th><th>Retraso números</th><th>Parejas</th><th>Frec. estrellas</th><th>Retraso estrellas</th><th>Pares</th><th>Decenas</th><th>Puntuación</th></tr>';
-
-resultados.forEach(r=>{
-  html+='<tr><td>'+r.nombre+'</td><td>'+r.nums.join(' - ')+'</td><td>'+r.estrellas.join(' - ')+'</td><td>'+r.frecuenciaMedia.toFixed(1)+'</td><td>'+r.retrasoMedio.toFixed(1)+'</td><td>'+r.frecuenciaParejas.toFixed(1)+'</td><td>'+r.frecuenciaMediaEstrellas.toFixed(1)+'</td><td>'+r.retrasoMedioEstrellas.toFixed(1)+'</td><td>'+r.pares+'</td><td>'+r.decenas+'</td><td>'+r.puntuacion.toFixed(2)+'</td></tr>';
-});
-
-html+='</table>';
-salida.innerHTML=html;
+function prepararGenerador(modo,h,stats,cache){
+ if(modo==='inteligente1'){
+  const pn=Array(51).fill(1),pe=Array(13).fill(1),den=Math.max(1,h.length);
+  for(let n=1;n<=50;n++)pn[n]=1+(stats.f[n]/den)*40+(Math.min(stats.r[n],30)/30)*3;
+  for(let n=1;n<=12;n++)pe[n]=1+(stats.fe[n]/den)*20+(Math.min(stats.re[n],15)/15)*2;
+  return ()=>generarInteligente1ConPesos(h,stats,pn,pe,den);
+ }
+ if(modo==='inteligente2'){
+  const den=Math.max(1,h.length),pn=Array(51).fill(1),pe=Array(13).fill(1);
+  for(let n=1;n<=50;n++)pn[n]=1+(stats.f[n]/den)*18+(Math.min(stats.r[n],20)/20)*1.2;
+  for(let n=1;n<=12;n++)pe[n]=1+(stats.fe[n]/den)*10+(Math.min(stats.re[n],10)/10)*.7;
+  return ()=>generarInteligente2ConPesos(h,stats,pn,pe,den);
+ }
+ return ()=>generarBase(modo,h,stats,cache);
 }
-
-function prepararGeneradorInteligente(historico){
-  const f=Array(51).fill(0);
-  const retraso=Array(51).fill(0);
-  const fe=Array(13).fill(0);
-  const retrasoE=Array(13).fill(0);
-  const parejas={};
-
-  historico.forEach(s=>{
-    s.nums.forEach(n=>f[n]++);
-    s.stars.forEach(n=>fe[n]++);
-
-    for(let i=0;i<5;i++){
-      for(let j=i+1;j<5;j++){
-        const clave=s.nums[i]+'-'+s.nums[j];
-        parejas[clave]=(parejas[clave]||0)+1;
-      }
-    }
-  });
-
-  for(let n=1;n<=50;n++){
-    for(let i=historico.length-1;i>=0;i--){
-      if(historico[i].nums.includes(n)) break;
-      retraso[n]++;
-    }
-  }
-
-  for(let n=1;n<=12;n++){
-    for(let i=historico.length-1;i>=0;i--){
-      if(historico[i].stars.includes(n)) break;
-      retrasoE[n]++;
-    }
-  }
-
-  const pesos=Array(51).fill(1);
-  const pesosE=Array(13).fill(1);
-
-  for(let n=1;n<=50;n++){
-    pesos[n]=1+
-      (f[n]/historico.length)*40+
-      (Math.min(retraso[n],30)/30)*3;
-  }
-
-  for(let n=1;n<=12;n++){
-    pesosE[n]=1+
-      (fe[n]/historico.length)*20+
-      (Math.min(retrasoE[n],15)/15)*2;
-  }
-
-  return function(){
-    let mejor=null;
-    let mejorPuntuacion=-Infinity;
-
-    for(let intento=0;intento<100;intento++){
-      const candidatos=elegirUnicos(50,5,pesos);
-
-      const pares=candidatos.filter(n=>n%2===0).length;
-      const decenas=new Set(
-        candidatos.map(n=>Math.floor((n-1)/10))
-      ).size;
-
-      if(pares<2 || pares>3 || decenas<3) continue;
-
-      let frecuencia=0;
-      let atraso=0;
-      let puntuacionParejas=0;
-
-      candidatos.forEach(n=>{
-        frecuencia+=f[n]/historico.length;
-        atraso+=Math.min(retraso[n],30)/30;
-      });
-
-      for(let i=0;i<5;i++){
-        for(let j=i+1;j<5;j++){
-          const clave=candidatos[i]+'-'+candidatos[j];
-          puntuacionParejas+=(parejas[clave]||0)/historico.length;
-        }
-      }
-
-      frecuencia/=5;
-      atraso/=5;
-      puntuacionParejas/=10;
-
-      const puntuacion=
-        frecuencia*40+
-        atraso*15+
-        puntuacionParejas*30+
-        (decenas/5)*10+
-        5;
-
-      if(puntuacion>mejorPuntuacion){
-        mejorPuntuacion=puntuacion;
-        mejor=candidatos;
-      }
-    }
-
-    if(!mejor) mejor=elegirUnicos(50,5,pesos);
-
-    const stars=elegirUnicos(12,2,pesosE);
-
-    return {nums:mejor,stars};
-  };
+function generarInteligente1ConPesos(h,stats,pn,pe,den){
+ let mejor=null,mejorP=-Infinity;
+ for(let t=0;t<100;t++){
+  const ns=elegirUnicos(50,5,pn),pares=ns.filter(n=>n%2===0).length,decenas=new Set(ns.map(n=>Math.floor((n-1)/10))).size;
+  if(pares<2||pares>3||decenas<3)continue;
+  const fre=ns.reduce((s,n)=>s+stats.f[n]/den,0)/5;
+  const atr=ns.reduce((s,n)=>s+Math.min(stats.r[n],30)/30,0)/5;
+  let par=0;for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)par+=(stats.parejas[ns[i]+'-'+ns[j]]||0)/den;
+  const score=fre*40+atr*15+(par/10)*30+(decenas/5)*10+5;
+  if(score>mejorP){mejorP=score;mejor=ns;}
+ }
+ if(!mejor)mejor=elegirUnicos(50,5,pn);
+ return {nums:mejor,stars:elegirUnicos(12,2,pe)};
 }
-
-function generarInteligente(historico){
-  return prepararGeneradorInteligente(historico)();
+function generarInteligente2ConPesos(h,stats,pn,pe,den){
+ let mejor=null,best=-Infinity;
+ for(let t=0;t<180;t++){
+  const ns=elegirUnicos(50,5,pn),ev=ns.filter(n=>n%2===0).length;
+  const decenas=new Set(ns.map(n=>Math.floor((n-1)/10))).size;
+  const suma=ns.reduce((a,b)=>a+b,0);
+  if(ev<2||ev>3||decenas<4||suma<95||suma>190)continue;
+  let pair=0;for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)pair+=(stats.parejas[ns[i]+'-'+ns[j]]||0)/den;
+  const freq=ns.reduce((s,n)=>s+stats.f[n]/den,0)/5;
+  const delay=ns.reduce((s,n)=>s+Math.min(stats.r[n],20)/20,0)/5;
+  const spread=decenas/5,parity=1-Math.abs(ev-2.5)/2.5;
+  const score=freq*24+delay*8+(pair/10)*12+spread*22+parity*12-Math.abs(suma-125)/125*8;
+  if(score>best){best=score;mejor=ns;}
+ }
+ if(!mejor)mejor=elegirUnicos(50,5,pn);
+ return {nums:mejor,stars:elegirUnicos(12,2,pe)};
 }
-
-function generar(){
-  if(!sorteos.length){
-    document.getElementById('resultado').innerHTML='<p class="small">Primero tienes que cargar el histórico.</p>';
-    return;
-  }
-
-  let cantidad=parseInt(document.getElementById('cantidad').value,10);
-  cantidad=Math.max(1,Math.min(100,cantidad||1));
-  const modo=document.getElementById('modo').value;
-
-  const f=Array(51).fill(0);
-  const fe=Array(13).fill(0);
-  sorteos.forEach(s=>{
-    s.nums.forEach(n=>f[n]++);
-    s.stars.forEach(n=>fe[n]++);
-  });
-
-  const pesoN=Array(51).fill(1);
-  const pesoE=Array(13).fill(1);
-
-  for(let n=1;n<=50;n++) pesoN[n]=f[n]+1;
-  for(let n=1;n<=12;n++) pesoE[n]=fe[n]+1;
-
-  let html='';
-  for(let i=0;i<cantidad;i++){
-    let nums,stars;
-
-    if(modo==='ponderado'){
-      nums=elegirUnicos(50,5,pesoN);
-      stars=elegirUnicos(12,2,pesoE);
-    }else if(modo==='equilibrado'){
-      nums=elegirUnicos(50,5,null);
-      stars=elegirUnicos(12,2,null);
-      while(nums.reduce((a,b)=>a+b,0)<100){
-        nums=elegirUnicos(50,5,null);
-      }
-    
-    }else if(modo==='inteligente'){
-      const generado=generarInteligente(sorteos);
-      nums=generado.nums;
-      stars=generado.stars;
-    }else{
-      nums=elegirUnicos(50,5,null);
-      stars=elegirUnicos(12,2,null);
+function generarBase(modo,h,stats,cache){
+ const {pn,pe}=cache||pesosFrecuencia(h,stats);
+ if(modo==='ponderado')return {nums:elegirUnicos(50,5,pn),stars:elegirUnicos(12,2,pe)};
+ if(modo==='equilibrado'){
+  let nums;do{nums=elegirUnicos(50,5,null);}while(nums.reduce((a,b)=>a+b,0)<100);
+  return {nums,stars:elegirUnicos(12,2,null)};
+ }
+ if(modo==='aleatorio')return {nums:elegirUnicos(50,5,null),stars:elegirUnicos(12,2,null)};
+ if(modo==='inteligente1')return generarInteligente1(h,stats);
+ return generarInteligente2(h,stats);
+}
+function generarInteligente1(h,stats){
+ const pn=Array(51).fill(1),pe=Array(13).fill(1),den=Math.max(1,h.length);
+ for(let n=1;n<=50;n++)pn[n]=1+(stats.f[n]/den)*40+(Math.min(stats.r[n],30)/30)*3;
+ for(let n=1;n<=12;n++)pe[n]=1+(stats.fe[n]/den)*20+(Math.min(stats.re[n],15)/15)*2;
+ let mejor=null,mejorP=-Infinity;
+ for(let t=0;t<100;t++){
+  const ns=elegirUnicos(50,5,pn),pares=ns.filter(n=>n%2===0).length,decenas=new Set(ns.map(n=>Math.floor((n-1)/10))).size;
+  if(pares<2||pares>3||decenas<3)continue;
+  const fre=ns.reduce((s,n)=>s+stats.f[n]/den,0)/5;
+  const atr=ns.reduce((s,n)=>s+Math.min(stats.r[n],30)/30,0)/5;
+  let par=0;for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)par+=(stats.parejas[ns[i]+'-'+ns[j]]||0)/den;
+  const score=fre*40+atr*15+(par/10)*30+(decenas/5)*10+5;
+  if(score>mejorP){mejorP=score;mejor=ns;}
+ }
+ if(!mejor)mejor=elegirUnicos(50,5,pn);
+ return {nums:mejor,stars:elegirUnicos(12,2,pe)};
+}
+function generarInteligente2(h,stats){
+ const den=Math.max(1,h.length),pn=Array(51).fill(1),pe=Array(13).fill(1);
+ for(let n=1;n<=50;n++){
+  const freq=stats.f[n]/den,recencia=Math.min(stats.r[n],20)/20;
+  pn[n]=1+freq*18+recencia*1.2;
+ }
+ for(let n=1;n<=12;n++)pe[n]=1+(stats.fe[n]/den)*10+(Math.min(stats.re[n],10)/10)*.7;
+ let mejor=null,best=-Infinity;
+ for(let t=0;t<180;t++){
+  const ns=elegirUnicos(50,5,pn),ev=ns.filter(n=>n%2===0).length;
+  const decenas=new Set(ns.map(n=>Math.floor((n-1)/10))).size;
+  const suma=ns.reduce((a,b)=>a+b,0);
+  if(ev<2||ev>3||decenas<4||suma<95||suma>190)continue;
+  let pair=0;for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)pair+=(stats.parejas[ns[i]+'-'+ns[j]]||0)/den;
+  const freq=ns.reduce((s,n)=>s+stats.f[n]/den,0)/5;
+  const delay=ns.reduce((s,n)=>s+Math.min(stats.r[n],20)/20,0)/5;
+  const spread=decenas/5, parity=1-Math.abs(ev-2.5)/2.5;
+  const score=freq*24+delay*8+(pair/10)*12+spread*22+parity*12-Math.abs(suma-125)/125*8;
+  if(score>best){best=score;mejor=ns;}
+ }
+ if(!mejor)mejor=elegirUnicos(50,5,pn);
+ return {nums:mejor,stars:elegirUnicos(12,2,pe)};
+}
+function pintarCombinacion(c,i){
+ return '<div class="combo"><div class="combo-title">Combinación '+(i+1)+'</div>'+c.nums.map(n=>'<span class="ball">'+String(n).padStart(2,'0')+'</span>').join('')+c.stars.map(n=>'<span class="ball star">'+String(n).padStart(2,'0')+'</span>').join('')+'</div>';
+}
+function generarCombinaciones(){
+ if(!sorteos.length){alert('Primero carga el histórico.');return;}
+ const cantidad=Math.max(1,Math.min(100,parseInt(document.getElementById('cantidad').value,10)||1));
+ document.getElementById('cantidad').value=cantidad;
+ const modo=document.getElementById('modo').value,stats=contarHistorico(sorteos),cache=pesosFrecuencia(sorteos,stats);
+ const preparado=(modo==='inteligente1'||modo==='inteligente2')?null:null;
+ ultimoGenerado=[];
+ for(let i=0;i<cantidad;i++)ultimoGenerado.push(generarBase(modo,sorteos,stats,cache));
+ document.getElementById('resultadoGenerador').innerHTML='<p><strong>'+cantidad+' combinaciones · '+escapar(METODOS.find(x=>x.id===modo).nombre)+'</strong></p>'+ultimoGenerado.map(pintarCombinacion).join('');
+}
+function exportarCombinaciones(){
+ if(!ultimoGenerado.length){alert('Primero genera combinaciones.');return;}
+ const filas=['n1,n2,n3,n4,n5,e1,e2',...ultimoGenerado.map(c=>[...c.nums,...c.stars].join(','))];
+ descargarArchivo('combinaciones_euromillones.csv',filas.join('\n'),'text/csv;charset=utf-8');
+}
+function descargarArchivo(nombre,contenido,tipo){
+ const blob=new Blob([contenido],{type:tipo}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=nombre;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function descargarPlantilla(){descargarArchivo('plantilla_euromillones.csv','fecha,n1,n2,n3,n4,n5,e1,e2\n2026-01-01,3,12,19,27,45,2,8\n','text/csv;charset=utf-8');}
+function validarSorteo(fecha,nums,stars){
+ return nums.length===5&&stars.length===2&&nums.every(n=>Number.isInteger(n)&&n>=1&&n<=50)&&stars.every(n=>Number.isInteger(n)&&n>=1&&n<=12)&&new Set(nums).size===5&&new Set(stars).size===2?{fecha,nums:nums.sort((a,b)=>a-b),stars:stars.sort((a,b)=>a-b)}:null;
+}
+function parsearCSV(texto){
+ const lineas=texto.replace(/^\uFEFF/,'').split(/\r?\n/),out=[];
+ for(let i=1;i<lineas.length;i++){
+  const l=lineas[i].trim();if(!l)continue;
+  // CSV oficial: fecha, cinco números, columna vacía, dos estrellas.
+  // También admite la plantilla compacta: fecha,n1,n2,n3,n4,n5,e1,e2.
+  const c=l.split(',').map(x=>x.trim().replace(/^"|"$/g,''));
+  if(c.length<8)continue;
+  const nums=c.slice(1,6).map(x=>Number(x));
+  const estrellas=c.slice(6).filter(x=>x!=='').map(x=>Number(x));
+  const stars=estrellas.length>=2?estrellas.slice(-2):[];
+  const fecha=c[0]||'';
+  const sorteo=validarSorteo(fecha,nums,stars);
+  if(sorteo)out.push(sorteo);
+ }
+ return out;
+}
+async function cargarHistorico(){
+ const m=document.getElementById('mensajeDatos');m.textContent='Descargando histórico desde GitHub…';
+ try{
+  const res=await fetch(URL_HISTORICO);if(!res.ok)throw new Error('Respuesta HTTP '+res.status);
+  const nuevos=parsearCSV(await res.text());if(!nuevos.length)throw new Error('No se encontraron sorteos válidos.');
+  sorteos=nuevos.reverse();actualizarTodo();m.textContent='Histórico cargado correctamente: '+sorteos.length+' sorteos.';
+ }catch(e){m.textContent='No se pudo cargar: '+e.message;}
+}
+function importarCSV(){
+ const file=document.getElementById('archivoCSV').files[0];if(!file){alert('Selecciona un archivo CSV.');return;}
+ const reader=new FileReader();reader.onload=()=>{
+  const nuevos=parsearCSV(String(reader.result));if(!nuevos.length){alert('No se encontraron sorteos válidos. Comprueba las columnas del CSV.');return;}
+  sorteos=nuevos;actualizarTodo();document.getElementById('mensajeDatos').textContent='Importados '+sorteos.length+' sorteos.';
+ };reader.readAsText(file);
+}
+function actualizarTodo(){
+ document.getElementById('totalSorteos').textContent=sorteos.length;
+ document.getElementById('ultimaFecha').textContent=sorteos.length?(sorteos[sorteos.length-1].fecha||'Sin fecha'):'—';
+ document.getElementById('estadoHistorico').textContent=sorteos.length+' sorteos disponibles. El histórico se procesa en orden cronológico.';
+ renderUltimos();calcularEstadisticas();actualizarEstimacion();
+}
+function renderUltimos(){
+ const arr=sorteos.slice(-10).reverse();
+ document.getElementById('tablaUltimos').innerHTML=arr.length?'<table><tr><th>Fecha</th><th>Números</th><th>Estrellas</th></tr>'+arr.map(s=>'<tr><td>'+escapar(s.fecha)+'</td><td>'+s.nums.join(' - ')+'</td><td>'+s.stars.join(' - ')+'</td></tr>').join('')+'</table>':'Sin datos';
+}
+function tablaFrecuencias(lista,fre,retraso,tipo){
+ return '<table><tr><th>'+tipo+'</th><th>Apariciones</th><th>Retraso</th></tr>'+lista.map(n=>'<tr><td>'+n+'</td><td>'+fre[n]+'</td><td>'+retraso[n]+'</td></tr>').join('')+'</table>';
+}
+function calcularEstadisticas(){
+ if(!sorteos.length)return;
+ const s=contarHistorico(sorteos),ns=Array.from({length:50},(_,i)=>i+1),es=Array.from({length:12},(_,i)=>i+1);
+ document.getElementById('tablaNumeros').innerHTML=tablaFrecuencias(ns,s.f,s.r,'Número');
+ document.getElementById('tablaEstrellas').innerHTML=tablaFrecuencias(es,s.fe,s.re,'Estrella');
+ document.getElementById('calientes').innerHTML=tablaFrecuencias(ns.slice().sort((a,b)=>s.f[b]-s.f[a]).slice(0,10),s.f,s.r,'Número');
+ document.getElementById('frios').innerHTML=tablaFrecuencias(ns.slice().sort((a,b)=>s.f[a]-s.f[b]).slice(0,10),s.f,s.r,'Número');
+ document.getElementById('atrasados').innerHTML=tablaFrecuencias(ns.slice().sort((a,b)=>s.r[b]-s.r[a]).slice(0,10),s.f,s.r,'Número');
+ const pairs=Object.entries(s.parejas).sort((a,b)=>b[1]-a[1]).slice(0,30);
+ document.getElementById('tablaParejas').innerHTML='<table><tr><th>Pareja</th><th>Apariciones conjuntas</th></tr>'+pairs.map(p=>'<tr><td>'+p[0]+'</td><td>'+p[1]+'</td></tr>').join('')+'</table>';
+}
+function analizarManual(){
+ if(!sorteos.length){alert('Primero carga el histórico.');return;}
+ const lines=document.getElementById('textoAnalizador').value.split(/\r?\n/).filter(x=>x.trim()),stats=contarHistorico(sorteos),rows=[];
+ lines.forEach((line,i)=>{
+  const p=line.split('|');if(p.length!==2)return;
+  const nums=p[0].trim().split(/\s+/).map(Number),stars=p[1].trim().split(/\s+/).map(Number);
+  if(nums.length!==5||stars.length!==2||nums.some(n=>!Number.isInteger(n)||n<1||n>50)||stars.some(n=>!Number.isInteger(n)||n<1||n>12)||new Set(nums).size!==5||new Set(stars).size!==2)return;
+  const f=nums.reduce((a,n)=>a+stats.f[n],0)/5,r=nums.reduce((a,n)=>a+stats.r[n],0)/5;
+  let pair=0;for(let a=0;a<5;a++)for(let b=a+1;b<5;b++){const x=[nums[a],nums[b]].sort((x,y)=>x-y);pair+=stats.parejas[x.join('-')]||0;}pair/=10;
+  const fe=stars.reduce((a,n)=>a+stats.fe[n],0)/2,re=stars.reduce((a,n)=>a+stats.re[n],0)/2;
+  const pares=nums.filter(n=>n%2===0).length,decenas=new Set(nums.map(n=>Math.floor((n-1)/10))).size;
+  const puntuacion=f/Math.max(1,sorteos.length)*40+r/Math.max(1,sorteos.length)*10+pair/Math.max(1,sorteos.length)*30+(decenas/5)*10+((pares===2||pares===3)?10:0)+fe/Math.max(1,sorteos.length)*10;
+  rows.push({i:i+1,nums:nums.slice().sort((a,b)=>a-b),stars:stars.slice().sort((a,b)=>a-b),f,r,pair,fe,re,pares,decenas,puntuacion});
+ });
+ rows.sort((a,b)=>b.puntuacion-a.puntuacion);
+ document.getElementById('resultadoAnalizador').innerHTML=rows.length?'<p>'+rows.length+' combinaciones válidas. Puntuación orientativa, no probabilidad de ganar.</p><div class="table-wrap"><table><tr><th>Origen</th><th>Números</th><th>Estrellas</th><th>Frec. números</th><th>Retraso</th><th>Parejas</th><th>Frec. estrellas</th><th>Retraso estrellas</th><th>Pares</th><th>Decenas</th><th>Puntuación</th></tr>'+rows.map(r=>'<tr><td>'+r.i+'</td><td>'+r.nums.join(' - ')+'</td><td>'+r.stars.join(' - ')+'</td><td>'+r.f.toFixed(1)+'</td><td>'+r.r.toFixed(1)+'</td><td>'+r.pair.toFixed(1)+'</td><td>'+r.fe.toFixed(1)+'</td><td>'+r.re.toFixed(1)+'</td><td>'+r.pares+'</td><td>'+r.decenas+'</td><td>'+r.puntuacion.toFixed(2)+'</td></tr>').join('')+'</table></div>':'<p class="small">No se han encontrado combinaciones válidas. Revisa el formato: 5 números | 2 estrellas.</p>';
+}
+function actualizarEstimacion(){
+ const ns=Number(document.getElementById('cantidadSorteos').value),rep=Number(document.getElementById('repeticiones').value),total=ns*rep*METODOS.length;
+ document.getElementById('estimacion').textContent='Configuración: '+ns.toLocaleString('es-ES')+' sorteos × '+rep.toLocaleString('es-ES')+' combinaciones × 5 métodos = '+total.toLocaleString('es-ES')+' combinaciones. '+(total>=1000000?'Prueba muy exigente para un móvil; puede tardar varios minutos.':'La duración dependerá del dispositivo.');
+}
+function nuevoAcumulador(){return {combos:0,nums:0,stars:0,n2:0,n3:0,n4:0,n5:0,e1:0,e2:0};}
+function acumular(d,nums,stars,obj){
+ const n=nums.filter(x=>obj.nums.has(x)).length,e=stars.filter(x=>obj.stars.has(x)).length;
+ d.combos++;d.nums+=n;d.stars+=e;if(n>=2)d.n2++;if(n>=3)d.n3++;if(n>=4)d.n4++;if(n===5)d.n5++;if(e>=1)d.e1++;if(e===2)d.e2++;
+}
+function cancelarRetrospectiva(){if(tareaRetrospectiva)tareaRetrospectiva.cancelado=true;}
+async function iniciarRetrospectiva(){
+ if(tareaRetrospectiva)return;
+ const nS=Number(document.getElementById('cantidadSorteos').value),rep=Number(document.getElementById('repeticiones').value);
+ if(sorteos.length<=nS){alert('Necesitas al menos '+(nS+1)+' sorteos cargados para evaluar '+nS+'.');return;}
+ const total=nS*rep*METODOS.length;
+ if(total>=5000000&&!confirm('La prueba generará '+total.toLocaleString('es-ES')+' combinaciones. En un móvil puede tardar bastante. ¿Continuar?'))return;
+ const resultados={};METODOS.forEach(m=>resultados[m.id]={nombre:m.nombre,...nuevoAcumulador()});
+ const inicio=sorteos.length-nS,trabajo={cancelado:false};tareaRetrospectiva=trabajo;
+ document.getElementById('btnRetrospectiva').disabled=true;document.getElementById('btnCancelar').classList.remove('hidden');
+ document.getElementById('resultadoRetrospectiva').innerHTML='';
+ let hecho=0;const objetivoTotal=total,chunk=200;
+ document.getElementById('estadoRetrospectiva').textContent='Preparando prueba…';
+ try{
+  for(let idx=inicio;idx<sorteos.length;idx++){
+   const historico=sorteos.slice(0,idx),objetivo=sorteos[idx],stats=contarHistorico(historico),cache=pesosFrecuencia(historico,stats);
+   const sets={nums:new Set(objetivo.nums),stars:new Set(objetivo.stars)};
+   const metodosPreparados={};
+   for(const m of METODOS)metodosPreparados[m.id]=null;
+   let porHacer=rep*METODOS.length,contador=0;
+   while(contador<porHacer){
+    if(trabajo.cancelado)throw new Error('cancelada');
+    const limite=Math.min(chunk,porHacer-contador);
+    for(let k=0;k<limite;k++){
+     const mid=METODOS[Math.floor((contador+k)/rep)].id;
+     const c=metodosPreparados[mid]();
+     acumular(resultados[mid],c.nums,c.stars,sets);
     }
-    html+='<div class="card"><strong>Combinación '+(i+1)+'</strong><br>';
-    nums.forEach(n=>html+='<span class="ball">'+String(n).padStart(2,'0')+'</span>');
-    stars.forEach(n=>html+='<span class="ball star">'+String(n).padStart(2,'0')+'</span>');
-    html+='</div>';
+    contador+=limite;hecho+=limite;
+    const pct=hecho/objetivoTotal*100;
+    document.getElementById('barraProgreso').style.width=pct.toFixed(1)+'%';
+    document.getElementById('estadoRetrospectiva').textContent='Procesando: '+pct.toFixed(1)+'% · '+hecho.toLocaleString('es-ES')+' / '+objetivoTotal.toLocaleString('es-ES');
+    await new Promise(resolve=>setTimeout(resolve,0));
+   }
   }
-  document.getElementById('resultado').innerHTML=html;
+  const registro={id:Date.now(),fecha:new Date().toISOString(),sorteos:nS,repeticiones:rep,total:objetivoTotal,metodos:resultados};
+  experimentos.unshift(registro);experimentos=experimentos.slice(0,100);guardarExperimentos();
+  mostrarResultadoRetrospectiva(registro);
+  document.getElementById('estadoRetrospectiva').textContent='Prueba completada. Experimento guardado en este dispositivo.';
+ }catch(e){
+  document.getElementById('estadoRetrospectiva').textContent=e.message==='cancelada'?'Prueba cancelada. Los resultados parciales no se han guardado.':'Error: '+e.message;
+ }finally{
+  tareaRetrospectiva=null;document.getElementById('btnRetrospectiva').disabled=false;document.getElementById('btnCancelar').classList.add('hidden');
+ }
 }
-
-function ejecutarRetrospectiva(){
-  const salida=document.getElementById('resultadoRetrospectiva');
-
-  if(sorteos.length<101){
-    salida.innerHTML='<p class="small">Necesitamos al menos 101 sorteos.</p>';
-    return;
-  }
-
-  const cantidadSorteos=100;
-  const repeticiones=100;
-  const inicio=sorteos.length-cantidadSorteos;
-
-  const metodos={
-    ponderado:{nombre:'Frecuencia ponderada',combos:0,nums:0,stars:0,n2:0,n3:0,n4:0,n5:0,e1:0,e2:0},
-    equilibrado:{nombre:'Equilibrio entre números',combos:0,nums:0,stars:0,n2:0,n3:0,n4:0,n5:0,e1:0,e2:0},
-    aleatorio:{nombre:'Aleatorio puro',combos:0,nums:0,stars:0,n2:0,n3:0,n4:0,n5:0,e1:0,e2:0}
-    ,inteligente:{nombre:'Combinado inteligente',combos:0,nums:0,stars:0,n2:0,n3:0,n4:0,n5:0,e1:0,e2:0}
-  };
-
-  for(let indice=inicio;indice<sorteos.length;indice++){
-
-    const historico=sorteos.slice(0,indice);
-    const objetivo=sorteos[indice];
-
-    const f=Array(51).fill(0);
-    const fe=Array(13).fill(0);
-
-    historico.forEach(s=>{
-      s.nums.forEach(n=>f[n]++);
-      s.stars.forEach(n=>fe[n]++);
-    });
-
-    const pesoN=Array(51).fill(1);
-    const pesoE=Array(13).fill(1);
-
-    for(let n=1;n<=50;n++) pesoN[n]=f[n]+1;
-    for(let n=1;n<=12;n++) pesoE[n]=fe[n]+1;
-
-    const realesN=new Set(objetivo.nums);
-    const realesE=new Set(objetivo.stars);
-const generarInteligenteParaEsteSorteo=prepararGeneradorInteligente(historico);
-
-  for(const modo of ['ponderado','equilibrado','aleatorio','inteligente']){
-
-      const datos=metodos[modo];
-
-      for(let intento=0;intento<repeticiones;intento++){
-
-        let nums,stars;
-
-        if(modo==='ponderado'){
-          nums=elegirUnicos(50,5,pesoN);
-          stars=elegirUnicos(12,2,pesoE);
-
-        }else if(modo==='equilibrado'){
-          nums=elegirUnicos(50,5,null);
-          stars=elegirUnicos(12,2,null);
-
-          while(nums.reduce((a,b)=>a+b,0)<100){
-            nums=elegirUnicos(50,5,null);
-          }
-
-             }else if(modo==='inteligente'){
-  const generado=generarInteligenteParaEsteSorteo();
-  nums=generado.nums;
-  stars=generado.stars;
-
-        }else{
-          nums=elegirUnicos(50,5,null);
-          stars=elegirUnicos(12,2,null);
-        }
-
-        const aciertosN=nums.filter(n=>realesN.has(n)).length;
-        const aciertosE=stars.filter(n=>realesE.has(n)).length;
-
-        datos.combos++;
-        datos.nums+=aciertosN;
-        datos.stars+=aciertosE;
-
-        if(aciertosN>=2) datos.n2++;
-        if(aciertosN>=3) datos.n3++;
-        if(aciertosN>=4) datos.n4++;
-        if(aciertosN===5) datos.n5++;
-
-        if(aciertosE>=1) datos.e1++;
-        if(aciertosE===2) datos.e2++;
-      }
-    }
-  }
-
-  let html='<p><strong>Prueba completada</strong></p>';
-  html+='<p class="small">100 sorteos evaluados · 1.000 combinaciones por método · 40.000 combinaciones en total.</p>';
-  html+='<p class="small">Cada predicción utiliza únicamente los sorteos anteriores al resultado evaluado.</p>';
-
-  html+='<table><tr><th>Resultado</th>';
-
-  Object.values(metodos).forEach(m=>{
-    html+='<th>'+m.nombre+'</th>';
-  });
-
-  html+='</tr>';
-
-  const filas=[
-    ['Media de números acertados',m=> (m.nums/m.combos).toFixed(3)],
-    ['Media de estrellas acertadas',m=> (m.stars/m.combos).toFixed(3)],
-    ['Combinaciones con 2 o más números',m=>(m.n2/m.combos*100).toFixed(2)+'%'],
-    ['Combinaciones con 3 o más números',m=>(m.n3/m.combos*100).toFixed(2)+'%'],
-    ['Combinaciones con 4 o más números',m=>(m.n4/m.combos*100).toFixed(2)+'%'],
-    ['Combinaciones con 5 números',m=>(m.n5/m.combos*100).toFixed(3)+'%'],
-    ['Al menos 1 estrella acertada',m=>(m.e1/m.combos*100).toFixed(2)+'%'],
-    ['Las 2 estrellas acertadas',m=>(m.e2/m.combos*100).toFixed(3)+'%']
-  ];
-
-  filas.forEach(fila=>{
-    html+='<tr><td>'+fila[0]+'</td>';
-    Object.values(metodos).forEach(m=>{
-      html+='<td>'+fila[1](m)+'</td>';
-    });
-    html+='</tr>';
-  });
-
-  html+='</table>';
-
-  html+='<p class="small">Referencia matemática aproximada por combinación aleatoria: 0,5 números acertados de media y 0,333 estrellas acertadas de media.</p>';
-
-  html+='<p class="small">Los resultados pueden variar entre ejecuciones porque las combinaciones se generan aleatoriamente.</p>';
-
-  salida.innerHTML=html;
+function mostrarResultadoRetrospectiva(reg){
+ const m=reg.metodos;
+ const metricas=[
+ ['Media de números acertados',x=>(x.nums/x.combos).toFixed(3)],
+ ['Media de estrellas acertadas',x=>(x.stars/x.combos).toFixed(3)],
+ ['Combinaciones con 2 o más números',x=>(x.n2/x.combos*100).toFixed(2)+'%'],
+ ['Combinaciones con 3 o más números',x=>(x.n3/x.combos*100).toFixed(3)+'%'],
+ ['Combinaciones con 4 o más números',x=>(x.n4/x.combos*100).toFixed(3)+'%'],
+ ['Combinaciones con 5 números',x=>(x.n5/x.combos*100).toFixed(4)+'%'],
+ ['Al menos 1 estrella acertada',x=>(x.e1/x.combos*100).toFixed(2)+'%'],
+ ['Las 2 estrellas acertadas',x=>(x.e2/x.combos*100).toFixed(3)+'%']
+ ];
+ let h='<p><strong>Prueba completada</strong></p><p class="small">'+reg.sorteos+' sorteos evaluados · '+reg.repeticiones.toLocaleString('es-ES')+' combinaciones por método y sorteo · '+reg.total.toLocaleString('es-ES')+' combinaciones totales.</p><p class="small">Solo se utilizó información anterior a cada sorteo evaluado.</p><div class="table-wrap"><table><tr><th>Indicador</th>'+METODOS.map(x=>'<th>'+x.nombre+'</th>').join('')+'</tr>';
+ metricas.forEach(row=>{h+='<tr><td>'+row[0]+'</td>'+METODOS.map(x=>'<td>'+row[1](m[x.id])+'</td>').join('')+'</tr>';});
+ h+='</table></div><p class="small">Referencia aleatoria teórica aproximada: 0,5 números y 0,333 estrellas acertados de media por combinación. Las puntuaciones y diferencias observadas no son probabilidades predictivas.</p>';
+ document.getElementById('resultadoRetrospectiva').innerHTML=h;
 }
-
+function actualizarPanelExperimentos(){
+ document.getElementById('totalExperimentos').textContent=experimentos.length;
+ const lista=document.getElementById('listaExperimentos'),selA=document.getElementById('experimentoA'),selB=document.getElementById('experimentoB');
+ if(!experimentos.length){
+  lista.textContent='Todavía no hay experimentos guardados.';
+  document.getElementById('resumenUltimo').textContent='Todavía no hay experimentos guardados.';
+  if(selA)selA.innerHTML='<option value="">No hay experimentos</option>';
+  if(selB)selB.innerHTML='<option value="">No hay experimentos</option>';
+  return;
+ }
+ const ultimo=experimentos[0],fecha=new Date(ultimo.fecha).toLocaleString('es-ES');
+ document.getElementById('resumenUltimo').textContent=fecha+' · '+ultimo.sorteos+' sorteos · '+ultimo.repeticiones+' combinaciones por método.';
+ const opciones=experimentos.map((e,i)=>'<option value="'+e.id+'">Exp. '+(i+1)+' · '+new Date(e.fecha).toLocaleString('es-ES')+' · '+e.sorteos+' sorteos</option>').join('');
+ if(selA){const prev=selA.value;selA.innerHTML=opciones;if(experimentos.some(e=>String(e.id)===prev))selA.value=prev;}
+ if(selB){const prev=selB.value;selB.innerHTML=opciones;if(experimentos.some(e=>String(e.id)===prev))selB.value=prev;else if(experimentos.length>1)selB.selectedIndex=1;}
+ lista.innerHTML=experimentos.map((e,i)=>'<div class="combo"><strong>Experimento '+(i+1)+' · '+new Date(e.fecha).toLocaleString('es-ES')+'</strong><p class="small">'+e.sorteos+' sorteos · '+e.repeticiones.toLocaleString('es-ES')+' por método · '+e.total.toLocaleString('es-ES')+' combinaciones totales</p><div class="actions"><button class="secondary" onclick="verExperimento('+e.id+')">Ver resultados</button><button class="danger" onclick="eliminarExperimento('+e.id+')">Eliminar</button></div><div id="detalleExp'+e.id+'"></div></div>').join('');
+}
+function verExperimento(id){const e=experimentos.find(x=>x.id===id);if(!e)return;const d=document.getElementById('detalleExp'+id);if(d.innerHTML){d.innerHTML='';return;}d.innerHTML=tablaResumen(e);}
+function tablaResumen(e){
+ return '<div class="table-wrap"><table><tr><th>Método</th><th>Media números</th><th>Media estrellas</th><th>2+ números</th><th>3+ números</th><th>2 estrellas</th></tr>'+METODOS.map(m=>{const x=e.metodos[m.id];return '<tr><td>'+m.nombre+'</td><td>'+(x.nums/x.combos).toFixed(3)+'</td><td>'+(x.stars/x.combos).toFixed(3)+'</td><td>'+(x.n2/x.combos*100).toFixed(2)+'%</td><td>'+(x.n3/x.combos*100).toFixed(3)+'%</td><td>'+(x.e2/x.combos*100).toFixed(3)+'%</td></tr>';}).join('')+'</table></div>';
+}
+function compararDosExperimentos(){
+ const idA=Number(document.getElementById('experimentoA').value),idB=Number(document.getElementById('experimentoB').value);
+ const a=experimentos.find(x=>x.id===idA),b=experimentos.find(x=>x.id===idB);
+ const out=document.getElementById('resultadoComparacion');
+ if(!a||!b){out.innerHTML='<p class="small">Selecciona dos experimentos válidos.</p>';return;}
+ if(a.id===b.id){out.innerHTML='<p class="small">Elige dos experimentos diferentes.</p>';return;}
+ let h='<p><strong>Comparación de los experimentos seleccionados</strong></p><p class="small">A: '+new Date(a.fecha).toLocaleString('es-ES')+' · '+a.sorteos+' sorteos · '+a.repeticiones+' repeticiones<br>B: '+new Date(b.fecha).toLocaleString('es-ES')+' · '+b.sorteos+' sorteos · '+b.repeticiones+' repeticiones</p><div class="table-wrap"><table><tr><th>Método</th><th>Media números A/B</th><th>Media estrellas A/B</th><th>2+ números A/B</th><th>2 estrellas A/B</th></tr>';
+ METODOS.forEach(m=>{
+  const x=a.metodos[m.id],y=b.metodos[m.id];
+  h+='<tr><td>'+m.nombre+'</td><td>'+(x.nums/x.combos).toFixed(3)+' / '+(y.nums/y.combos).toFixed(3)+'</td><td>'+(x.stars/x.combos).toFixed(3)+' / '+(y.stars/y.combos).toFixed(3)+'</td><td>'+(x.n2/x.combos*100).toFixed(2)+'% / '+(y.n2/y.combos*100).toFixed(2)+'%</td><td>'+(x.e2/x.combos*100).toFixed(3)+'% / '+(y.e2/y.combos*100).toFixed(3)+'%</td></tr>';
+ });
+ h+='</table></div><p class="small">Las diferencias describen estas pruebas concretas; no demuestran capacidad para predecir sorteos futuros.</p>';
+ out.innerHTML=h;
+}
+function compararExperimento(id){
+ const actual=experimentos.find(x=>x.id===id);if(!actual)return;
+ const otros=experimentos.filter(x=>x.id!==id);
+ if(!otros.length){alert('Guarda al menos otro experimento para comparar.');return;}
+ const elegido=otros[0],a=actual.metodos,b=elegido.metodos;
+ let h='<div class="card"><strong>Comparación con el experimento más reciente distinto</strong><p class="small">'+new Date(actual.fecha).toLocaleString('es-ES')+' frente a '+new Date(elegido.fecha).toLocaleString('es-ES')+'</p><div class="table-wrap"><table><tr><th>Método</th><th>Media números (A/B)</th><th>2+ números (A/B)</th><th>2 estrellas (A/B)</th></tr>';
+ METODOS.forEach(m=>{const x=a[m.id],y=b[m.id];h+='<tr><td>'+m.nombre+'</td><td>'+(x.nums/x.combos).toFixed(3)+' / '+(y.nums/y.combos).toFixed(3)+'</td><td>'+(x.n2/x.combos*100).toFixed(2)+'% / '+(y.n2/y.combos*100).toFixed(2)+'%</td><td>'+(x.e2/x.combos*100).toFixed(3)+'% / '+(y.e2/y.combos*100).toFixed(3)+'%</td></tr>';});
+ h+='</table></div></div>';
+ document.getElementById('detalleExp'+id).innerHTML=h;
+}
+function eliminarExperimento(id){if(!confirm('¿Eliminar este experimento guardado?'))return;experimentos=experimentos.filter(x=>x.id!==id);guardarExperimentos();}
+function exportarCopia(){descargarArchivo('copia_euromillones_pro_20.json',JSON.stringify({version:2,exportado:new Date().toISOString(),experimentos},null,2),'application/json');document.getElementById('mensajeCopia').textContent='Copia descargada.';}
+function importarCopia(){
+ const file=document.getElementById('archivoCopia').files[0];if(!file){alert('Selecciona un archivo JSON.');return;}
+ const r=new FileReader();r.onload=()=>{
+  try{const data=JSON.parse(r.result),lista=Array.isArray(data)?data:data.experimentos;if(!Array.isArray(lista))throw new Error('Formato no reconocido.');
+   if(!confirm('Se importarán '+lista.length+' experimentos. ¿Continuar?'))return;
+   const ids=new Set(experimentos.map(x=>x.id));lista.forEach(x=>{if(x&&x.metodos&&!ids.has(x.id)){experimentos.push(x);ids.add(x.id);}});
+   experimentos.sort((a,b)=>new Date(b.fecha)-new Date(a.fecha));guardarExperimentos();document.getElementById('mensajeCopia').textContent='Copia importada correctamente.';
+  }catch(e){document.getElementById('mensajeCopia').textContent='No se pudo importar: '+e.message;}
+ };r.readAsText(file);
+}
+function iniciar(){
+ actualizarPanelExperimentos();
+ if(sorteos.length)actualizarTodo();
+}
+iniciar();
 </script>
 </body>
 </html>
