@@ -526,7 +526,7 @@ function ejecutarRetrospectiva(){
   }
 
   const cantidadSorteos=100;
-  const repeticiones=100;
+  const repeticiones=1000;
   const inicio=sorteos.length-cantidadSorteos;
 
   const metodos={
@@ -601,7 +601,7 @@ function ejecutarRetrospectiva(){
   }
 
   let html='<p><strong>Prueba completada</strong></p>';
-  html+='<p class="small">100 sorteos evaluados · 100 combinaciones por método · 30.000 combinaciones en total.</p>';
+  html+='<p class="small">100 sorteos evaluados · 1000 combinaciones por método · 300.000 combinaciones en total.</p>';
   html+='<p class="small">Cada predicción utiliza únicamente los sorteos anteriores al resultado evaluado.</p>';
 
   html+='<table><tr><th>Resultado</th>';
