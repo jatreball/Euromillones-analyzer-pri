@@ -469,6 +469,107 @@ resultados.forEach(r=>{
 html+='</table>';
 salida.innerHTML=html;
 }
+function generarInteligente(historico){
+  const f=Array(51).fill(0);
+  const retraso=Array(51).fill(0);
+  const fe=Array(13).fill(0);
+  const retrasoE=Array(13).fill(0);
+  const parejas={};
+
+  historico.forEach(s=>{
+    s.nums.forEach(n=>f[n]++);
+    s.stars.forEach(n=>fe[n]++);
+
+    for(let i=0;i<5;i++){
+      for(let j=i+1;j<5;j++){
+        const clave=s.nums[i]+'-'+s.nums[j];
+        parejas[clave]=(parejas[clave]||0)+1;
+      }
+    }
+  });
+
+  for(let n=1;n<=50;n++){
+    for(let i=historico.length-1;i>=0;i--){
+      if(historico[i].nums.includes(n)) break;
+      retraso[n]++;
+    }
+  }
+
+  for(let n=1;n<=12;n++){
+    for(let i=historico.length-1;i>=0;i--){
+      if(historico[i].stars.includes(n)) break;
+      retrasoE[n]++;
+    }
+  }
+
+  const pesos=Array(51).fill(1);
+  const pesosE=Array(13).fill(1);
+
+  for(let n=1;n<=50;n++){
+    pesos[n]=1+
+      (f[n]/historico.length)*40+
+      (Math.min(retraso[n],30)/30)*3;
+  }
+
+  for(let n=1;n<=12;n++){
+    pesosE[n]=1+
+      (fe[n]/historico.length)*20+
+      (Math.min(retrasoE[n],15)/15)*2;
+  }
+
+  let mejor=null;
+  let mejorPuntuacion=-Infinity;
+
+  for(let intento=0;intento<100;intento++){
+    const candidatos=elegirUnicos(50,5,pesos);
+
+    const pares=candidatos.filter(n=>n%2===0).length;
+    const decenas=new Set(
+      candidatos.map(n=>Math.floor((n-1)/10))
+    ).size;
+
+    if(pares<2 || pares>3 || decenas<3) continue;
+
+    let frecuencia=0;
+    let atraso=0;
+    let puntuacionParejas=0;
+
+    candidatos.forEach(n=>{
+      frecuencia+=f[n]/historico.length;
+      atraso+=Math.min(retraso[n],30)/30;
+    });
+
+    for(let i=0;i<5;i++){
+      for(let j=i+1;j<5;j++){
+        const clave=candidatos[i]+'-'+candidatos[j];
+        puntuacionParejas+=
+          (parejas[clave]||0)/historico.length;
+      }
+    }
+
+    frecuencia/=5;
+    atraso/=5;
+    puntuacionParejas/=10;
+
+    const puntuacion=
+      frecuencia*40+
+      atraso*15+
+      puntuacionParejas*30+
+      (decenas/5)*10+
+      5;
+
+    if(puntuacion>mejorPuntuacion){
+      mejorPuntuacion=puntuacion;
+      mejor=candidatos;
+    }
+  }
+
+  if(!mejor) mejor=elegirUnicos(50,5,pesos);
+
+  const stars=elegirUnicos(12,2,pesosE);
+
+  return {nums:mejor,stars};
+}
 function generar(){
   if(!sorteos.length){
     document.getElementById('resultado').innerHTML='<p class="small">Primero tienes que cargar el histórico.</p>';
@@ -527,13 +628,14 @@ function ejecutarRetrospectiva(){
   }
 
   const cantidadSorteos=100;
-  const repeticiones=1000;
+  const repeticiones=100;
   const inicio=sorteos.length-cantidadSorteos;
 
   const metodos={
     ponderado:{nombre:'Frecuencia ponderada',combos:0,nums:0,stars:0,n2:0,n3:0,n4:0,n5:0,e1:0,e2:0},
     equilibrado:{nombre:'Equilibrio entre números',combos:0,nums:0,stars:0,n2:0,n3:0,n4:0,n5:0,e1:0,e2:0},
     aleatorio:{nombre:'Aleatorio puro',combos:0,nums:0,stars:0,n2:0,n3:0,n4:0,n5:0,e1:0,e2:0}
+    ,inteligente:{nombre:'Combinado inteligente',combos:0,nums:0,stars:0,n2:0,n3:0,n4:0,n5:0,e1:0,e2:0}
   };
 
   for(let indice=inicio;indice<sorteos.length;indice++){
@@ -558,7 +660,7 @@ function ejecutarRetrospectiva(){
     const realesN=new Set(objetivo.nums);
     const realesE=new Set(objetivo.stars);
 
-    for(const modo of ['ponderado','equilibrado','aleatorio']){
+  for(const modo of ['ponderado','equilibrado','aleatorio','inteligente']){
 
       const datos=metodos[modo];
 
@@ -577,6 +679,15 @@ function ejecutarRetrospectiva(){
           while(nums.reduce((a,b)=>a+b,0)<100){
             nums=elegirUnicos(50,5,null);
           }
+
+     }else if(modo==='inteligente'){
+      const generado=generarInteligente(sorteos);
+      nums=generado.nums;
+      stars=generado.stars;
+            }else if(modo==='inteligente'){
+          const generado=generarInteligente(historico);
+          nums=generado.nums;
+          stars=generado.stars;
 
         }else{
           nums=elegirUnicos(50,5,null);
@@ -602,7 +713,7 @@ function ejecutarRetrospectiva(){
   }
 
   let html='<p><strong>Prueba completada</strong></p>';
-  html+='<p class="small">100 sorteos evaluados · 1000 combinaciones por método · 300.000 combinaciones en total.</p>';
+  html+='<p class="small">100 sorteos evaluados · 1.000 combinaciones por método · 400.000 combinaciones en total.</p>';
   html+='<p class="small">Cada predicción utiliza únicamente los sorteos anteriores al resultado evaluado.</p>';
 
   html+='<table><tr><th>Resultado</th>';
