@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f4f7fb">
-<title>EuroMillones Analyzer PRO 3.0</title>
+<title>EuroMillones Analyzer PRO 4.0</title>
 <style>
 :root{--navy:#14243a;--blue:#2563eb;--teal:#0f9f91;--ink:#172033;--muted:#64748b;--line:#dbe4ef;--bg:#f4f7fb;--card:#fff;--soft:#eaf1f8;--gold:#eab54b;--red:#b45353}
 *{box-sizing:border-box}
@@ -56,8 +56,8 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 </head>
 <body>
 <header><div class="header-inner">
-<h1>EUROMILLONES ANALYZER PRO 3.0</h1>
-<p>Estadística, generación, experimentos y comparación retrospectiva</p>
+<h1>EUROMILLONES ANALYZER PRO 4.0</h1>
+<p>Estadística, generación, aprendizaje adaptativo y seguimiento continuo</p>
 </div></header>
 <main>
 <nav id="nav">
@@ -194,31 +194,39 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 </section>
 
 <section id="aprendizaje" class="panel">
-<h2>Aprendizaje automático 2026</h2>
+<h2>Aprendizaje automático adaptativo</h2>
 <div class="card">
- <div class="notice"><strong>Cómo funciona:</strong> el motor parte exclusivamente del histórico hasta el 31/12/2025. Para cada sorteo de 2026 genera primero 10 combinaciones, después compara con el resultado oficial y ajusta ligeramente sus ponderaciones. Nunca utiliza el resultado que está intentando predecir.</div>
+ <div class="notice"><strong>Motor de aprendizaje:</strong> utiliza el histórico hasta 2025 como base. Puede recorrer automáticamente los sorteos de 2026 en orden cronológico: primero genera 25 combinaciones y solo después compara con el resultado de ese sorteo. A partir de ahí podrás seguir en directo, sorteo a sorteo.</div>
  <div class="grid" style="margin-top:12px">
-  <div class="card stat"><strong id="iaBaseCount">0</strong><span>Sorteos de entrenamiento (hasta 2025)</span></div>
-  <div class="card stat"><strong id="ia2026Count">0</strong><span>Sorteos 2026 disponibles en el CSV</span></div>
-  <div class="card stat"><strong id="iaProcesados">0</strong><span>Sorteos procesados por el aprendizaje</span></div>
-  <div class="card stat"><strong id="iaMediaNumeros">—</strong><span>Media de números acertados / combinación</span></div>
+  <div class="card stat"><strong id="iaBaseCount">0</strong><span>Sorteos de entrenamiento hasta 2025</span></div>
+  <div class="card stat"><strong id="ia2026Count">0</strong><span>Sorteos de 2026 en el CSV</span></div>
+  <div class="card stat"><strong id="iaProcesados">0</strong><span>Sorteos aprendidos</span></div>
+  <div class="card stat"><strong id="iaMuestras">0</strong><span>Combinaciones evaluadas</span></div>
+ </div>
+ <div class="grid">
+  <div class="card stat"><strong id="iaMediaNumeros">—</strong><span>Media de números acertados por combinación adaptativa</span></div>
+  <div class="card stat"><strong id="iaControlNumeros">—</strong><span>Media de números acertados por combinación aleatoria de control</span></div>
  </div>
  <div class="actions">
-  <button class="teal" onclick="iniciarModeloAprendizaje()">Iniciar / reiniciar modelo 2026</button>
-  <button class="secondary" onclick="simular2026Cronologico()">Simular 2026 cronológicamente</button>
+  <button class="teal" onclick="inicializarModeloIA()">Preparar modelo</button>
+  <button class="secondary" id="btnSimularIA" onclick="simularHistorico2026()">Entrenar automáticamente con 2026</button>
+  <button class="danger hidden" id="btnCancelarIA" onclick="cancelarSimulacionIA()">Cancelar entrenamiento</button>
  </div>
- <p id="iaEstado" class="small">Carga el histórico CSV para comenzar. La simulación 2026 utiliza cada resultado solo después de generar sus 10 combinaciones.</p>
+ <div class="progress"><div id="iaBarraProgreso"></div></div>
+ <p id="iaProgresoTexto" class="small"></p>
+ <p id="iaEstado" class="small">Carga el histórico CSV para comenzar.</p>
 </div>
 <div class="card">
- <h3>Siguiente sorteo: generar 10 combinaciones</h3>
- <label for="fechaIA">Fecha del sorteo que vamos a probar</label><br>
+ <h3>Aprendizaje en directo</h3>
+ <p class="small">Después del entrenamiento histórico, prepara las combinaciones antes de cada sorteo. El programa guarda las predicciones y no permite modificarlas después de conocer el resultado.</p>
+ <label for="fechaIA">Fecha del próximo sorteo</label><br>
  <input id="fechaIA" type="date">
- <br><button onclick="generarLoteAprendizaje()">Generar mis 10 combinaciones</button>
+ <br><button onclick="generarLoteAprendizaje()">Generar 25 combinaciones</button>
  <div id="iaPendiente"></div>
 </div>
 <div class="card">
  <h3>Introducir resultado oficial</h3>
- <p class="small">Cuando termine el sorteo, introduce el resultado. El motor calculará los aciertos y actualizará sus parámetros automáticamente.</p>
+ <p class="small">Introduce los cinco números y las dos estrellas después del sorteo. El motor evaluará las 25 combinaciones, comparará el grupo adaptativo con el grupo aleatorio de control y actualizará sus parámetros.</p>
  <div class="grid">
   <div><label for="iaNumerosReales">Cinco números</label><input id="iaNumerosReales" placeholder="22 25 32 37 39" style="width:100%"></div>
   <div><label for="iaEstrellasReales">Dos estrellas</label><input id="iaEstrellasReales" placeholder="03 04" style="width:100%"></div>
@@ -227,8 +235,8 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
  <p id="iaMensajeResultado" class="small"></p>
 </div>
 <div class="card">
- <h3>Parámetros que está aprendiendo</h3>
- <p class="small">Los pesos se ajustan poco a poco según la relación observada entre las características de las combinaciones y sus aciertos. Se limitan para evitar cambios bruscos por un único sorteo.</p>
+ <h3>Parámetros aprendidos</h3>
+ <p class="small">El motor utiliza dos modelos estadísticos independientes: uno estima los aciertos de números y otro los de estrellas. Se actualizan mediante regresión lineal incremental con regularización, para limitar cambios bruscos y reducir el sobreajuste.</p>
  <div id="iaPesos" class="table-wrap muted">Inicializa el modelo para ver sus parámetros.</div>
 </div>
 <div class="card">
@@ -236,8 +244,9 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
  <div id="iaHistorial" class="muted">Todavía no hay sorteos procesados.</div>
 </div>
 <div class="card">
- <h3>Importante sobre el experimento</h3>
- <p class="small">La simulación cronológica es una prueba retrospectiva: las combinaciones se generan con datos anteriores a cada sorteo, pero no son apuestas que se hubieran guardado realmente antes de esos sorteos. En el seguimiento manual, las 10 combinaciones quedan guardadas antes de introducir el resultado. Ningún ajuste puede cambiar la probabilidad matemática de una combinación válida en un sorteo justo.</p>
+ <h3>Cómo se protege la prueba</h3>
+ <p class="small">Para cada fecha, el generador solo recibe sorteos anteriores a esa fecha. El resultado objetivo se consulta después de guardar las combinaciones. Cada lote contiene 20 combinaciones seleccionadas por el modelo y 5 combinaciones aleatorias de control. El control permite comparar el rendimiento observado con una referencia independiente.</p>
+ <p class="small">El aprendizaje es estadístico y experimental, no una IA general. No cambia la probabilidad matemática de los resultados ni garantiza mejores aciertos.</p>
 </div>
 </section>
 
@@ -472,7 +481,7 @@ function actualizarTodo(){
  document.getElementById('totalSorteos').textContent=sorteos.length;
  document.getElementById('ultimaFecha').textContent=sorteos.length?(sorteos[sorteos.length-1].fecha||'Sin fecha'):'—';
  document.getElementById('estadoHistorico').textContent=sorteos.length+' sorteos disponibles. El histórico se procesa en orden cronológico.';
- renderUltimos();calcularEstadisticas();actualizarEstimacion();
+ renderUltimos();calcularEstadisticas();actualizarEstimacion();renderAprendizaje();
 }
 function renderUltimos(){
  const arr=sorteos.slice(-10).reverse();
@@ -670,24 +679,49 @@ function resumenAciertosSeguimiento(s){
 function exportarSeguimiento(id){const s=seguimientos.find(x=>x.id===id);if(!s)return;descargarArchivo('seguimiento_euromillones_'+s.fecha+'.json',JSON.stringify(s,null,2),'application/json');}
 function eliminarSeguimiento(id){if(!confirm('¿Eliminar este seguimiento?'))return;seguimientos=seguimientos.filter(x=>x.id!==id);guardarSeguimientos();}
 
-function exportarCopia(){descargarArchivo('copia_euromillones_pro_20.json',JSON.stringify({version:4,exportado:new Date().toISOString(),experimentos,seguimientos,modeloIA},null,2),'application/json');document.getElementById('mensajeCopia').textContent='Copia descargada.';}
+function exportarCopia(){descargarArchivo('copia_euromillones_analyzer_pro_4.json',JSON.stringify({version:5,exportado:new Date().toISOString(),experimentos,seguimientos,modeloIA},null,2),'application/json');document.getElementById('mensajeCopia').textContent='Copia descargada.';}
 function importarCopia(){
  const file=document.getElementById('archivoCopia').files[0];if(!file){alert('Selecciona un archivo JSON.');return;}
  const r=new FileReader();r.onload=()=>{
   try{const data=JSON.parse(r.result),lista=Array.isArray(data)?data:data.experimentos;if(!Array.isArray(lista))throw new Error('Formato no reconocido.');
    if(!confirm('Se importarán '+lista.length+' experimentos. ¿Continuar?'))return;
    const ids=new Set(experimentos.map(x=>x.id));lista.forEach(x=>{if(x&&x.metodos&&!ids.has(x.id)){experimentos.push(x);ids.add(x.id);}});
-   experimentos.sort((a,b)=>new Date(b.fecha)-new Date(a.fecha));guardarExperimentos();if(Array.isArray(data.seguimientos)){const idsS=new Set(seguimientos.map(x=>x.id));data.seguimientos.forEach(x=>{if(x&&x.metodos&&!idsS.has(x.id)){seguimientos.push(x);idsS.add(x.id);}});seguimientos.sort((a,b)=>new Date(b.fecha)-new Date(a.fecha));guardarSeguimientos();}if(data.modeloIA&&data.modeloIA.version===1){if(confirm('La copia contiene un modelo de aprendizaje IA. ¿Quieres sustituir el modelo actual por el de la copia?')){modeloIA=data.modeloIA;guardarModeloIA();}}document.getElementById('mensajeCopia').textContent='Copia importada correctamente.';
+   experimentos.sort((a,b)=>new Date(b.fecha)-new Date(a.fecha));guardarExperimentos();if(Array.isArray(data.seguimientos)){const idsS=new Set(seguimientos.map(x=>x.id));data.seguimientos.forEach(x=>{if(x&&x.metodos&&!idsS.has(x.id)){seguimientos.push(x);idsS.add(x.id);}});seguimientos.sort((a,b)=>new Date(b.fecha)-new Date(a.fecha));guardarSeguimientos();}if(data.modeloIA&&(data.modeloIA.version===1||data.modeloIA.version===2)){if(confirm('La copia contiene un modelo de aprendizaje. ¿Quieres sustituir el modelo actual por el de la copia?')){modeloIA=data.modeloIA.version===2?data.modeloIA:migrarModeloV1(data.modeloIA);guardarModeloIA();}}document.getElementById('mensajeCopia').textContent='Copia importada correctamente.';
   }catch(e){document.getElementById('mensajeCopia').textContent='No se pudo importar: '+e.message;}
  };r.readAsText(file);
 }
-// ==================== APRENDIZAJE AUTOMÁTICO 2026 ====================
-const IA_STORAGE_KEY='euromillones_analyzer_pro_aprendizaje_2026_v1';
-const IA_PESOS_INICIALES={frecuencia:1,retraso:1,parejas:1,equilibrio:1,frecuenciaEstrellas:1,retrasoEstrellas:1};
+// ==================== APRENDIZAJE ADAPTATIVO 4.0 ====================
+const IA_STORAGE_KEY='euromillones_analyzer_pro_aprendizaje_v2';
+const IA_OLD_STORAGE_KEY='euromillones_analyzer_pro_aprendizaje_2026_v1';
+const IA_FEATURES_N=['freqN','recentN','delayN','pairs','balance','decades','sum'];
+const IA_FEATURES_E=['freqE','recentE','delayE'];
+let simulacionIACancelada=false;
+function modeloIAVacio(){
+ return {version:2,iniciado:false,fechaInicio:null,tasaAprendizaje:0.018,muestras:0,
+  modeloNumeros:{bias:0.10,pesos:{freqN:0.004,recentN:0.004,delayN:0.002,pairs:0.003,balance:0.002,decades:0.002,sum:0.002}},
+  modeloEstrellas:{bias:0.167,pesos:{freqE:0.004,recentE:0.003,delayE:0.002}},
+  registros:[],pendiente:null,legacyV1:null};
+}
+function migrarModeloV1(old){
+ const nuevo=modeloIAVacio();nuevo.legacyV1=old||null;
+ // Se conserva íntegro el modelo anterior en el archivo de respaldo, pero no se mezclan sus pesos
+ // con el nuevo algoritmo porque las escalas y las características son diferentes.
+ return nuevo;
+}
+function leerModeloIA(){
+ try{
+  const actual=JSON.parse(localStorage.getItem(IA_STORAGE_KEY)||'null');
+  if(actual&&actual.version===2)return actual;
+  const anterior=JSON.parse(localStorage.getItem(IA_OLD_STORAGE_KEY)||'null');
+  if(anterior&&anterior.version===1){const migrado=migrarModeloV1(anterior);localStorage.setItem(IA_STORAGE_KEY,JSON.stringify(migrado));return migrado;}
+ }catch(e){}
+ return modeloIAVacio();
+}
 modeloIA=leerModeloIA();
-function modeloIAVacio(){return {version:1,iniciado:false,fechaInicio:null,pesos:{...IA_PESOS_INICIALES},tasaAprendizaje:0.035,registros:[],pendiente:null};}
-function leerModeloIA(){try{const x=JSON.parse(localStorage.getItem(IA_STORAGE_KEY)||'null');return x&&x.version===1?x:modeloIAVacio();}catch(e){return modeloIAVacio();}}
-function guardarModeloIA(){try{localStorage.setItem(IA_STORAGE_KEY,JSON.stringify(modeloIA));renderAprendizaje();return true;}catch(e){alert('No se pudo guardar el aprendizaje. Descarga una copia de seguridad y libera espacio del navegador.');return false;}}
+function guardarModeloIA(redibujar=true){
+ try{localStorage.setItem(IA_STORAGE_KEY,JSON.stringify(modeloIA));if(redibujar)renderAprendizaje();return true;}
+ catch(e){alert('No se pudo guardar el aprendizaje. Descarga una copia de seguridad y revisa el espacio disponible del navegador.');return false;}
+}
 function fechaAISO(valor){
  const v=String(valor||'').trim();let m;
  if((m=v.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/)))return m[1]+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[3]).padStart(2,'0');
@@ -696,119 +730,196 @@ function fechaAISO(valor){
 }
 function sorteosBaseIA(){return sorteos.filter(x=>fechaAISO(x.fecha)&&fechaAISO(x.fecha).slice(0,4)<='2025').slice().sort((a,b)=>fechaAISO(a.fecha).localeCompare(fechaAISO(b.fecha)));}
 function sorteos2026IA(){return sorteos.filter(x=>fechaAISO(x.fecha).startsWith('2026')).slice().sort((a,b)=>fechaAISO(a.fecha).localeCompare(fechaAISO(b.fecha)));}
-function historialActualIA(){const base=sorteosBaseIA();const prev=modeloIA.registros.map(r=>({fecha:r.fecha,nums:r.resultado.nums,stars:r.resultado.stars})).sort((a,b)=>fechaAISO(a.fecha).localeCompare(fechaAISO(b.fecha)));return base.concat(prev);}
+function historialParaFechaIA(fecha){
+ const limite=fechaAISO(fecha),map=new Map();
+ // El CSV puede contener todo 2026: se filtra estrictamente por fecha para no filtrar resultados futuros.
+ sorteos.forEach(s=>{const f=fechaAISO(s.fecha);if(f&&f<limite)map.set(f,{fecha:f,nums:s.nums.slice(),stars:s.stars.slice()});});
+ // Añade resultados aprendidos que todavía no estén incluidos en el CSV.
+ (modeloIA.registros||[]).forEach(r=>{const f=fechaAISO(r.fecha);if(f&&f<limite&&!map.has(f))map.set(f,{fecha:f,nums:r.resultado.nums.slice(),stars:r.resultado.stars.slice()});});
+ return Array.from(map.values()).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+}
 function limitar(x,a,b){return Math.max(a,Math.min(b,x));}
 function caracteristicasIA(c,h,stats){
- const den=Math.max(1,h.length),avgN=(den*5)/50,avgE=(den*2)/12;
- const f=c.nums.reduce((a,n)=>a+stats.f[n],0)/5;
- const r=c.nums.reduce((a,n)=>a+Math.min(stats.r[n],30)/30,0)/5;
+ const den=Math.max(1,h.length),rec=h.slice(-50),rd=Math.max(1,rec.length);
+ const expN=Math.max(1,den/10),expE=Math.max(1,den/6),expRN=Math.max(1,rd/10),expRE=Math.max(1,rd/6);
+ const avg=(arr,fn)=>arr.reduce((s,n)=>s+fn(n),0)/Math.max(1,arr.length);
+ const freqN=avg(c.nums,n=>stats.f[n]/expN),recentN=avg(c.nums,n=>rec.reduce((s,d)=>s+(d.nums.includes(n)?1:0),0)/expRN);
+ const delayN=avg(c.nums,n=>Math.min(stats.r[n],30)/30);
  let pair=0;for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)pair+=(stats.parejas[c.nums[i]+'-'+c.nums[j]]||0);pair/=10;
- const evens=c.nums.filter(n=>n%2===0).length,decenas=new Set(c.nums.map(n=>Math.floor((n-1)/10))).size,sum=c.nums.reduce((a,b)=>a+b,0);
- const balance=(evens>=2&&evens<=3?0.4:0)+(decenas>=3?0.35:0)+(sum>=95&&sum<=190?0.25:0);
- const sf=c.stars.reduce((a,n)=>a+stats.fe[n],0)/2;
- const sr=c.stars.reduce((a,n)=>a+Math.min(stats.re[n],12)/12,0)/2;
- return {frecuencia:limitar(f/Math.max(1,avgN),0,2)/2,retraso:r,parejas:limitar(pair/Math.max(1,den*.02),0,2)/2,equilibrio:balance,frecuenciaEstrellas:limitar(sf/Math.max(1,avgE),0,2)/2,retrasoEstrellas:sr};
+ const even=c.nums.filter(n=>n%2===0).length,decades=new Set(c.nums.map(n=>Math.floor((n-1)/10))).size,sum=c.nums.reduce((a,b)=>a+b,0);
+ const balance=(even===2||even===3)?1:0.35;
+ const pairNorm=pair/Math.max(1,den*.02);
+ const freqE=avg(c.stars,n=>stats.fe[n]/expE),recentE=avg(c.stars,n=>rec.reduce((s,d)=>s+(d.stars.includes(n)?1:0),0)/expRE);
+ const delayE=avg(c.stars,n=>Math.min(stats.re[n],15)/15);
+ return {freqN:limitar(freqN,0,2)/2,recentN:limitar(recentN,0,2)/2,delayN,
+  pairs:limitar(pairNorm,0,2)/2,balance,decades:decades/5,sum:limitar(1-Math.abs(sum-142.5)/100,0,1),
+  freqE:limitar(freqE,0,2)/2,recentE:limitar(recentE,0,2)/2,delayE};
 }
-function puntuacionCaracteristicasIA(f,p){return Object.keys(IA_PESOS_INICIALES).reduce((a,k)=>a+(p[k]||1)*(f[k]||0),0);}
-function crearCombinacionIA(h,stats,pesos,explorar=false,yaUsadas=[]){
+function prediccionLineal(modelo,features,keys){return modelo.bias+keys.reduce((s,k)=>s+(modelo.pesos[k]||0)*(features[k]||0),0);}
+function entrenarRegresor(modelo,features,objetivo,keys,lr){
+ // SGD con regularización L2: cada combinación aporta una muestra observada.
+ for(let paso=0;paso<4;paso++){
+  const pred=prediccionLineal(modelo,features,keys),error=objetivo-pred;
+  modelo.bias=limitar(modelo.bias+lr*error,-0.25,0.65);
+  keys.forEach(k=>{const w=modelo.pesos[k]||0;modelo.pesos[k]=limitar(w+lr*(error*(features[k]||0)-0.025*w),-0.18,0.18);});
+ }
+}
+function elegirPesado(max,cantidad,pesos){
+ const disp=Array.from({length:max},(_,i)=>i+1),out=[];
+ while(out.length<cantidad&&disp.length){let total=disp.reduce((s,n)=>s+Math.max(.01,pesos[n]||1),0),r=Math.random()*total,idx=0;
+  for(let i=0;i<disp.length;i++){r-=Math.max(.01,pesos[disp[i]]||1);if(r<=0){idx=i;break;}}
+  out.push(disp.splice(idx,1)[0]);
+ }
+ return out.sort((a,b)=>a-b);
+}
+function crearCandidatoIA(h,stats,aleatorio=false){
+ if(aleatorio)return {nums:elegirUnicos(50,5,null),stars:elegirUnicos(12,2,null)};
  const den=Math.max(1,h.length),pn=Array(51).fill(1),pe=Array(13).fill(1);
- for(let n=1;n<=50;n++){
-  const freq=stats.f[n]/Math.max(1,(den*5)/50),delay=Math.min(stats.r[n],30)/30;
-  pn[n]=explorar?1:1+(pesos.frecuencia||1)*limitar(freq,0,2)*.55+(pesos.retraso||1)*delay*.45;
- }
- for(let n=1;n<=12;n++){
-  const freq=stats.fe[n]/Math.max(1,(den*2)/12),delay=Math.min(stats.re[n],12)/12;
-  pe[n]=explorar?1:1+(pesos.frecuenciaEstrellas||1)*limitar(freq,0,2)*.55+(pesos.retrasoEstrellas||1)*delay*.45;
- }
- let mejor=null,mejorScore=-Infinity;
- for(let t=0;t<100;t++){
-  const nums=elegirUnicos(50,5,pn),stars=elegirUnicos(12,2,pe),c={nums,stars};
-  const key=nums.join('-')+'|'+stars.join('-');if(yaUsadas.includes(key))continue;
-  const feat=caracteristicasIA(c,h,stats),score=explorar?Math.random():puntuacionCaracteristicasIA(feat,pesos)+Math.random()*.025;
-  if(score>mejorScore){mejorScore=score;mejor={...c,features:feat};}
- }
- if(!mejor){mejor={nums:elegirUnicos(50,5,null),stars:elegirUnicos(12,2,null)};mejor.features=caracteristicasIA(mejor,h,stats);}
- return mejor;
+ for(let n=1;n<=50;n++)pn[n]=1+(stats.f[n]/Math.max(1,den/10))*.55+(Math.min(stats.r[n],30)/30)*.25;
+ for(let n=1;n<=12;n++)pe[n]=1+(stats.fe[n]/Math.max(1,den/6))*.55+(Math.min(stats.re[n],15)/15)*.25;
+ return {nums:elegirPesado(50,5,pn),stars:elegirPesado(12,2,pe)};
 }
-function generarDiezIA(h,pesos){
- const stats=contarHistorico(h),out=[],keys=[];
- for(let i=0;i<10;i++){
-  // Tres de cada diez combinaciones exploran de forma más neutral para evitar que el modelo se encierre en sus propios criterios.
-  const explorar=(i%4===3);
-  const c=crearCombinacionIA(h,stats,pesos,explorar,keys);keys.push(c.nums.join('-')+'|'+c.stars.join('-'));out.push(c);
+function claveCombo(c){return c.nums.join('-')+'|'+c.stars.join('-');}
+function puntuacionModeloIA(c,stats,h){
+ const f=caracteristicasIA(c,h,stats),mn=prediccionLineal(modeloIA.modeloNumeros,f,IA_FEATURES_N),me=prediccionLineal(modeloIA.modeloEstrellas,f,IA_FEATURES_E);
+ // La heurística histórica actúa como prior; la influencia del modelo aprendido crece con las muestras.
+ const heur=(f.freqN+f.recentN+f.delayN+f.pairs+f.balance+f.decades+f.sum+f.freqE+f.recentE+f.delayE)/10;
+ const confianza=limitar(modeloIA.muestras/500,0,0.75);
+ return {features:f,score:(1-confianza)*heur+confianza*(mn+me)};
+}
+function generarLoteIA(h){
+ const stats=contarHistorico(h),out=[],usadas=new Set();
+ for(let i=0;i<25;i++){
+  const control=i>=20;let mejor=null,mejorScore=-Infinity;
+  if(control){
+   let intento=0,c;do{c=crearCandidatoIA(h,stats,true);intento++;}while(usadas.has(claveCombo(c))&&intento<300);
+   c.grupo='control';c.features=caracteristicasIA(c,h,stats);out.push(c);usadas.add(claveCombo(c));continue;
+  }
+  // Pool de candidatos: mezcla ponderación histórica y exploración aleatoria.
+  for(let j=0;j<90;j++){
+   const c=crearCandidatoIA(h,stats,Math.random()<0.22);const key=claveCombo(c);if(usadas.has(key))continue;
+   const p=puntuacionModeloIA(c,stats,h),score=p.score+Math.random()*.012;
+   if(score>mejorScore){mejorScore=score;mejor={...c,features:p.features,grupo:'modelo'};}
+  }
+  if(!mejor){let c;do{c=crearCandidatoIA(h,stats,true);}while(usadas.has(claveCombo(c)));mejor={...c,features:caracteristicasIA(c,h,stats),grupo:'modelo'};}
+  out.push(mejor);usadas.add(claveCombo(mejor));
  }
  return out;
 }
-function evaluarYAprenderIA(combos,resultado,pesosAntes){
- const evaluadas=combos.map(c=>{const n=c.nums.filter(x=>resultado.nums.includes(x)).length,e=c.stars.filter(x=>resultado.stars.includes(x)).length;return {...c,aciertosNumeros:n,aciertosEstrellas:e,recompensa:(n/5+e/2)/2};});
- const mediaR=evaluadas.reduce((a,c)=>a+c.recompensa,0)/Math.max(1,evaluadas.length),keys=Object.keys(IA_PESOS_INICIALES),medias={};
- keys.forEach(k=>medias[k]=evaluadas.reduce((a,c)=>a+(c.features?.[k]||0),0)/Math.max(1,evaluadas.length));
- const nuevos={...pesosAntes};
- keys.forEach(k=>{
-  const cov=evaluadas.reduce((a,c)=>a+((c.recompensa-mediaR)*((c.features?.[k]||0)-medias[k])),0)/Math.max(1,evaluadas.length);
-  // Actualización pequeña, con regularización hacia 1 y límites para reducir el sobreajuste.
-  nuevos[k]=limitar((pesosAntes[k]||1)+modeloIA.tasaAprendizaje*(cov*8+(1-(pesosAntes[k]||1))*.08),.35,2.25);
+function evaluarYAprenderIA(combos,resultado){
+ const evaluadas=combos.map(c=>{const n=c.nums.filter(x=>resultado.nums.includes(x)).length,e=c.stars.filter(x=>resultado.stars.includes(x)).length;return {...c,aciertosNumeros:n,aciertosEstrellas:e};});
+ // Entrena ambos regresores con el resultado observado de cada combinación.
+ evaluadas.forEach(c=>{
+  entrenarRegresor(modeloIA.modeloNumeros,c.features,c.aciertosNumeros/5,IA_FEATURES_N,modeloIA.tasaAprendizaje);
+  entrenarRegresor(modeloIA.modeloEstrellas,c.features,c.aciertosEstrellas/2,IA_FEATURES_E,modeloIA.tasaAprendizaje);
  });
- return {evaluadas,pesosDespues:nuevos,mediaNumeros:evaluadas.reduce((a,c)=>a+c.aciertosNumeros,0)/evaluadas.length,mediaEstrellas:evaluadas.reduce((a,c)=>a+c.aciertosEstrellas,0)/evaluadas.length};
+ modeloIA.muestras+=evaluadas.length;
+ const media=(arr,k)=>arr.length?arr.reduce((s,c)=>s+c[k],0)/arr.length:0;
+ const adapt=evaluadas.filter(c=>c.grupo==='modelo'),control=evaluadas.filter(c=>c.grupo==='control');
+ return {evaluadas,mediaNumeros:media(adapt,'aciertosNumeros'),mediaEstrellas:media(adapt,'aciertosEstrellas'),controlNumeros:media(control,'aciertosNumeros'),controlEstrellas:media(control,'aciertosEstrellas')};
 }
-function iniciarModeloAprendizaje(){
- const base=sorteosBaseIA();if(!base.length){alert('Carga primero un CSV que contenga el histórico hasta 2025.');return;}
- if((modeloIA.registros.length||modeloIA.pendiente)&&!confirm('Esto reiniciará el aprendizaje guardado de 2026. Si quieres conservarlo, descarga antes una copia de seguridad. ¿Continuar?'))return;
- modeloIA=modeloIAVacio();modeloIA.iniciado=true;modeloIA.fechaInicio=new Date().toISOString();guardarModeloIA();
- document.getElementById('iaEstado').textContent='Modelo inicializado con '+base.length+' sorteos hasta 2025. Los resultados de 2026 se procesarán por orden cronológico.';
+function inicializarModeloIA(){
+ if(modeloIA.iniciado){if(!confirm('El modelo ya está inicializado. ¿Quieres reiniciar sus parámetros y borrar el aprendizaje actual? Descarga antes una copia si deseas conservarlo.'))return;}
+ const legacy=modeloIA.legacyV1||null;modeloIA=modeloIAVacio();modeloIA.legacyV1=legacy;modeloIA.iniciado=true;modeloIA.fechaInicio=new Date().toISOString();guardarModeloIA();
+ const base=sorteosBaseIA();document.getElementById('iaEstado').textContent='Modelo preparado. Base estadística: '+base.length+' sorteos hasta 2025. Puedes entrenarlo con 2026 o empezar un seguimiento en directo.';
 }
+function fechaSiguienteSorteoIA(desde){
+ const d=desde?new Date(fechaAISO(desde)+'T12:00:00'):new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+1);
+ while(d.getDay()!==2&&d.getDay()!==5)d.setDate(d.getDate()+1);
+ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function fechaProximoSorteoIA(){return fechaSiguienteSorteoIA(''+new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0')+'-'+String(new Date().getDate()).padStart(2,'0'));}
 function generarLoteAprendizaje(){
- if(!modeloIA.iniciado){alert('Primero pulsa «Iniciar / reiniciar modelo 2026».');return;}
- if(modeloIA.pendiente){alert('Ya hay 10 combinaciones pendientes. Introduce primero su resultado oficial.');return;}
- const fecha=fechaAISO(document.getElementById('fechaIA').value);if(!fecha||!fecha.startsWith('2026')){alert('Selecciona una fecha de sorteo de 2026.');return;}
- const ultimo=modeloIA.registros.length?fechaAISO(modeloIA.registros[modeloIA.registros.length-1].fecha):'2025-12-31';
- if(fecha<=ultimo){alert('La fecha debe ser posterior al último sorteo procesado ('+ultimo+').');return;}
- const h=historialActualIA();if(!h.length){alert('No hay histórico base disponible.');return;}
- const combos=generarDiezIA(h,modeloIA.pesos);
- modeloIA.pendiente={fecha,creado:new Date().toISOString(),combos,pesosAntes:{...modeloIA.pesos},tipo:'manual'};
+ if(!sorteos.length){alert('Carga primero el histórico CSV.');return;}
+ if(!modeloIA.iniciado)inicializarModeloIA();
+ if(modeloIA.pendiente){alert('Ya tienes un lote pendiente. Introduce primero su resultado oficial.');return;}
+ const fecha=fechaAISO(document.getElementById('fechaIA').value);if(!fecha){alert('Selecciona la fecha del sorteo.');return;}
+ if(modeloIA.registros.some(r=>fechaAISO(r.fecha)===fecha)){alert('Ese sorteo ya está registrado en el aprendizaje.');return;}
+ const h=historialParaFechaIA(fecha);if(!h.length){alert('No hay histórico anterior a esa fecha.');return;}
+ const ultimo=h[h.length-1].fecha;if(fecha<=ultimo){alert('La fecha del sorteo debe ser posterior al último resultado conocido ('+ultimo+').');return;}
+ const combos=generarLoteIA(h);
+ modeloIA.pendiente={fecha,creado:new Date().toISOString(),combos,numeroSorteosContexto:h.length,ultimaFechaContexto:ultimo};
  document.getElementById('iaNumerosReales').value='';document.getElementById('iaEstrellasReales').value='';
- guardarModeloIA();document.getElementById('iaMensajeResultado').textContent='';
+ document.getElementById('iaMensajeResultado').textContent='';guardarModeloIA();
 }
 function registrarResultadoIA(){
- const p=modeloIA.pendiente;if(!p){alert('Primero genera las 10 combinaciones.');return;}
+ const p=modeloIA.pendiente;if(!p){alert('Primero genera las 25 combinaciones.');return;}
  const parse=v=>v.trim().split(/[\s,;-]+/).filter(Boolean).map(Number);
  const nums=parse(document.getElementById('iaNumerosReales').value),stars=parse(document.getElementById('iaEstrellasReales').value);
  if(nums.length!==5||stars.length!==2||nums.some(n=>!Number.isInteger(n)||n<1||n>50)||stars.some(n=>!Number.isInteger(n)||n<1||n>12)||new Set(nums).size!==5||new Set(stars).size!==2){alert('Introduce exactamente 5 números distintos (1-50) y 2 estrellas distintas (1-12).');return;}
- const resultado={nums:nums.sort((a,b)=>a-b),stars:stars.sort((a,b)=>a-b)},aprendizaje=evaluarYAprenderIA(p.combos,resultado,p.pesosAntes);
- modeloIA.registros.push({fecha:p.fecha,tipo:'manual',creado:p.creado,registrado:new Date().toISOString(),combinaciones:aprendizaje.evaluadas.map(c=>({nums:c.nums,stars:c.stars,features:c.features,aciertosNumeros:c.aciertosNumeros,aciertosEstrellas:c.aciertosEstrellas})),resultado,pesosAntes:p.pesosAntes,pesosDespues:aprendizaje.pesosDespues,mediaNumeros:aprendizaje.mediaNumeros,mediaEstrellas:aprendizaje.mediaEstrellas});
- modeloIA.pesos=aprendizaje.pesosDespues;modeloIA.pendiente=null;guardarModeloIA();
- document.getElementById('iaMensajeResultado').textContent='Resultado registrado. El motor ha actualizado sus seis ponderaciones y ya puede generar las siguientes 10 combinaciones.';
+ const resultado={nums:nums.sort((a,b)=>a-b),stars:stars.sort((a,b)=>a-b)};
+ const enCSV=sorteos.find(s=>fechaAISO(s.fecha)===p.fecha);
+ if(enCSV&&(enCSV.nums.join(',')!==resultado.nums.join(',')||enCSV.stars.join(',')!==resultado.stars.join(','))){if(!confirm('El resultado introducido no coincide con el CSV cargado para esa fecha. ¿Quieres registrarlo de todos modos?'))return;}
+ const aprendizaje=evaluarYAprenderIA(p.combos,resultado);
+ modeloIA.registros.push({fecha:p.fecha,tipo:'directo',creado:p.creado,registrado:new Date().toISOString(),combinaciones:aprendizaje.evaluadas,resultado,
+  numeroSorteosContexto:p.numeroSorteosContexto,ultimaFechaContexto:p.ultimaFechaContexto,
+  mediaNumeros:aprendizaje.mediaNumeros,mediaEstrellas:aprendizaje.mediaEstrellas,controlNumeros:aprendizaje.controlNumeros,controlEstrellas:aprendizaje.controlEstrellas});
+ modeloIA.registros.sort((a,b)=>fechaAISO(a.fecha).localeCompare(fechaAISO(b.fecha)));modeloIA.pendiente=null;guardarModeloIA();
+ document.getElementById('iaMensajeResultado').textContent='Resultado registrado. Se han evaluado 20 combinaciones adaptativas y 5 de control. El modelo ha actualizado sus parámetros.';
+ document.getElementById('fechaIA').value=fechaSiguienteSorteoIA(p.fecha);
 }
-function simular2026Cronologico(){
- if(!sorteos.length){alert('Carga primero el CSV histórico.');return;}
- const base=sorteosBaseIA(),objetivos=sorteos2026IA();if(!base.length||!objetivos.length){alert('El CSV debe contener sorteos hasta 2025 y resultados de 2026.');return;}
- if(!confirm('Se reiniciará el modelo y se simulará 2026 sorteo por sorteo. Para cada fecha se generarán 10 combinaciones usando solo el histórico anterior. Se guardará el experimento y se sustituirá el aprendizaje actual. ¿Continuar?'))return;
- modeloIA=modeloIAVacio();modeloIA.iniciado=true;modeloIA.fechaInicio=new Date().toISOString();
- let prev=[];
- for(const objetivo of objetivos){
-  const h=base.concat(prev),stats=contarHistorico(h),antes={...modeloIA.pesos},combos=generarDiezIA(h,antes);
-  const resultado={nums:objetivo.nums.slice(),stars:objetivo.stars.slice()},aprendizaje=evaluarYAprenderIA(combos,resultado,antes);
-  modeloIA.registros.push({fecha:fechaAISO(objetivo.fecha),tipo:'simulacion',creado:new Date().toISOString(),registrado:new Date().toISOString(),combinaciones:aprendizaje.evaluadas.map(c=>({nums:c.nums,stars:c.stars,features:c.features,aciertosNumeros:c.aciertosNumeros,aciertosEstrellas:c.aciertosEstrellas})),resultado,pesosAntes:antes,pesosDespues:aprendizaje.pesosDespues,mediaNumeros:aprendizaje.mediaNumeros,mediaEstrellas:aprendizaje.mediaEstrellas});
-  modeloIA.pesos=aprendizaje.pesosDespues;prev.push({fecha:fechaAISO(objetivo.fecha),nums:objetivo.nums,stars:objetivo.stars});
- }
- modeloIA.pendiente=null;guardarModeloIA();document.getElementById('iaEstado').textContent='Simulación cronológica terminada: '+objetivos.length+' sorteos de 2026 procesados. Ahora puedes generar combinaciones para el siguiente sorteo posterior al último procesado.';
+async function simularHistorico2026(){
+ if(!sorteos.length){alert('Carga primero el histórico CSV.');return;}
+ const objetivos=sorteos2026IA();if(!objetivos.length){alert('El CSV no contiene sorteos de 2026.');return;}
+ if(!confirm('Se reiniciará el modelo adaptativo y se recorrerán '+objetivos.length+' sorteos de 2026 en orden cronológico. Para cada sorteo se generarán 25 combinaciones antes de consultar su resultado. Se sustituirá el aprendizaje actual. ¿Continuar?'))return;
+ simulacionIACancelada=false;const legadoAnterior=modeloIA.legacyV1||null;modeloIA=modeloIAVacio();modeloIA.legacyV1=legadoAnterior;modeloIA.iniciado=true;modeloIA.fechaInicio=new Date().toISOString();
+ const btn=document.getElementById('btnSimularIA'),cancel=document.getElementById('btnCancelarIA');if(btn)btn.disabled=true;if(cancel)cancel.classList.remove('hidden');
+ const barra=document.getElementById('iaBarraProgreso'),texto=document.getElementById('iaProgresoTexto');
+ try{
+  for(let i=0;i<objetivos.length;i++){
+   if(simulacionIACancelada)break;
+   const objetivo=objetivos[i],fecha=fechaAISO(objetivo.fecha),h=historialParaFechaIA(fecha);
+   if(!h.length)continue;
+   const combos=generarLoteIA(h),resultado={nums:objetivo.nums.slice(),stars:objetivo.stars.slice()},aprendizaje=evaluarYAprenderIA(combos,resultado);
+   modeloIA.registros.push({fecha,tipo:'simulacion',creado:new Date().toISOString(),registrado:new Date().toISOString(),combinaciones:aprendizaje.evaluadas,resultado,
+    numeroSorteosContexto:h.length,ultimaFechaContexto:h[h.length-1].fecha,
+    mediaNumeros:aprendizaje.mediaNumeros,mediaEstrellas:aprendizaje.mediaEstrellas,controlNumeros:aprendizaje.controlNumeros,controlEstrellas:aprendizaje.controlEstrellas});
+   const pct=Math.round((i+1)/objetivos.length*100);if(barra)barra.style.width=pct+'%';if(texto)texto.textContent='Procesando sorteo '+(i+1)+' de '+objetivos.length+' · '+fecha;
+   guardarModeloIA(false);renderAprendizaje();
+   await new Promise(resolve=>setTimeout(resolve,0));
+  }
+  guardarModeloIA();
+  const st=document.getElementById('iaEstado');if(st)st.textContent=simulacionIACancelada?'Entrenamiento detenido. Se han conservado los '+modeloIA.registros.length+' sorteos procesados.':'Entrenamiento terminado: '+modeloIA.registros.length+' sorteos de 2026 procesados. Ya puedes continuar con el aprendizaje en directo.';
+  if(texto)texto.textContent=simulacionIACancelada?'Entrenamiento cancelado; progreso guardado.':'Entrenamiento histórico completado.';
+ }catch(e){alert('El entrenamiento se ha detenido por un error: '+e.message);guardarModeloIA();}
+ finally{if(btn)btn.disabled=false;if(cancel)cancel.classList.add('hidden');renderAprendizaje();}
 }
+function cancelarSimulacionIA(){simulacionIACancelada=true;}
 function renderAprendizaje(){
+ if(typeof modeloIA==='undefined'||!modeloIA)return;
  const base=sorteosBaseIA(),d2026=sorteos2026IA(),reg=modeloIA.registros||[];
  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
- set('iaBaseCount',base.length);set('ia2026Count',d2026.length);set('iaProcesados',reg.length);
- const media=reg.length?reg.reduce((a,r)=>a+(r.mediaNumeros||0),0)/reg.length:null;set('iaMediaNumeros',media===null?'—':media.toFixed(3));
- const st=document.getElementById('iaEstado');if(st&&modeloIA.iniciado&&!st.textContent.startsWith('Simulación cronológica terminada'))st.textContent=modeloIA.pendiente?'Hay 10 combinaciones pendientes de resultado para '+modeloIA.pendiente.fecha+'.':'Modelo activo. Último sorteo procesado: '+(reg.length?reg[reg.length-1].fecha:'ninguno')+'.';
- const pend=document.getElementById('iaPendiente');if(pend){if(!modeloIA.pendiente)pend.innerHTML='<p class="small">No hay combinaciones pendientes. Genera 10 cuando quieras iniciar el siguiente experimento.</p>';else{const p=modeloIA.pendiente;pend.innerHTML='<p class="notice"><strong>10 combinaciones guardadas para '+escapar(p.fecha)+'</strong>. Estas combinaciones no cambiarán cuando introduzcas el resultado.</p>'+p.combos.map((c,i)=>'<div class="combo"><strong>Combinación '+(i+1)+'</strong><br>'+c.nums.map(n=>'<span class="ball">'+String(n).padStart(2,'0')+'</span>').join('')+c.stars.map(n=>'<span class="ball star">'+String(n).padStart(2,'0')+'</span>').join('')+'</div>').join('');}}
- const pesos=document.getElementById('iaPesos');if(pesos){const nombres={frecuencia:'Frecuencia de números',retraso:'Retraso de números',parejas:'Parejas',equilibrio:'Equilibrio de combinación',frecuenciaEstrellas:'Frecuencia de estrellas',retrasoEstrellas:'Retraso de estrellas'};pesos.innerHTML='<table><tr><th>Criterio</th><th>Peso actual</th><th>Valor inicial</th></tr>'+Object.keys(IA_PESOS_INICIALES).map(k=>'<tr><td>'+nombres[k]+'</td><td>'+Number(modeloIA.pesos[k]||1).toFixed(3)+'</td><td>1.000</td></tr>').join('')+'</table><p class="small">Tasa de aprendizaje: '+modeloIA.tasaAprendizaje+'</p>';}
- const hist=document.getElementById('iaHistorial');if(hist){if(!reg.length)hist.innerHTML='Todavía no hay sorteos procesados.';else hist.innerHTML='<div class="table-wrap"><table><tr><th>Fecha</th><th>Tipo</th><th>Resultado</th><th>Media números</th><th>Media estrellas</th></tr>'+reg.slice().reverse().map(r=>'<tr><td>'+escapar(r.fecha)+'</td><td>'+(r.tipo==='simulacion'?'Simulación':'Manual')+'</td><td>'+r.resultado.nums.join('-')+' | '+r.resultado.stars.join('-')+'</td><td>'+r.mediaNumeros.toFixed(2)+'</td><td>'+r.mediaEstrellas.toFixed(2)+'</td></tr>').join('')+'</table></div>';}
+ set('iaBaseCount',base.length);set('ia2026Count',d2026.length);set('iaProcesados',reg.length);set('iaMuestras',modeloIA.muestras||0);
+ const media=(arr,k)=>arr.length?arr.reduce((s,r)=>s+(r[k]||0),0)/arr.length:null;
+ const m=media(reg,'mediaNumeros'),c=media(reg,'controlNumeros');set('iaMediaNumeros',m===null?'—':m.toFixed(3));set('iaControlNumeros',c===null?'—':c.toFixed(3));
+ const st=document.getElementById('iaEstado');if(st&&!st.textContent.includes('Entrenamiento terminado')&&!st.textContent.includes('Entrenamiento detenido')){
+  if(modeloIA.pendiente)st.textContent='Hay 25 combinaciones guardadas para el sorteo del '+modeloIA.pendiente.fecha+'.';
+  else if(modeloIA.iniciado)st.textContent='Modelo activo. Sorteos aprendidos: '+reg.length+'. Último: '+(reg.length?reg[reg.length-1].fecha:'ninguno')+'.';
+  else if(sorteos.length)st.textContent='Histórico cargado. Pulsa «Preparar modelo» o «Entrenar automáticamente con 2026».';
+ }
+ const pend=document.getElementById('iaPendiente');if(pend){
+  if(!modeloIA.pendiente)pend.innerHTML='<p class="small">No hay combinaciones pendientes. Genera un lote antes del próximo sorteo.</p>';
+  else{const p=modeloIA.pendiente;pend.innerHTML='<p class="notice"><strong>25 combinaciones guardadas para '+escapar(p.fecha)+'</strong>. Contexto: '+p.numeroSorteosContexto+' sorteos anteriores, último '+escapar(p.ultimaFechaContexto)+'.</p>'+p.combos.map((x,i)=>'<div class="combo"><strong>Combinación '+(i+1)+' · '+(x.grupo==='control'?'Control aleatorio':'Modelo adaptativo')+'</strong><br>'+x.nums.map(n=>'<span class="ball">'+String(n).padStart(2,'0')+'</span>').join('')+x.stars.map(n=>'<span class="ball star">'+String(n).padStart(2,'0')+'</span>').join('')+'</div>').join('');}
+ }
+ const pesos=document.getElementById('iaPesos');if(pesos){
+  const labels={freqN:'Frecuencia histórica de números',recentN:'Frecuencia reciente de números',delayN:'Retraso de números',pairs:'Parejas',balance:'Paridad',decades:'Diversidad de decenas',sum:'Suma de números',freqE:'Frecuencia histórica de estrellas',recentE:'Frecuencia reciente de estrellas',delayE:'Retraso de estrellas'};
+  let h='<table><tr><th>Característica</th><th>Peso aprendido</th></tr>';
+  IA_FEATURES_N.forEach(k=>h+='<tr><td>'+labels[k]+'</td><td>'+Number(modeloIA.modeloNumeros.pesos[k]||0).toFixed(5)+'</td></tr>');
+  IA_FEATURES_E.forEach(k=>h+='<tr><td>'+labels[k]+'</td><td>'+Number(modeloIA.modeloEstrellas.pesos[k]||0).toFixed(5)+'</td></tr>');
+  h+='</table><p class="small">Sesgo números: '+modeloIA.modeloNumeros.bias.toFixed(4)+' · Sesgo estrellas: '+modeloIA.modeloEstrellas.bias.toFixed(4)+' · Tasa de aprendizaje: '+modeloIA.tasaAprendizaje+'</p>';pesos.innerHTML=h;
+ }
+ const hist=document.getElementById('iaHistorial');if(hist){
+  if(!reg.length)hist.innerHTML='Todavía no hay sorteos procesados.';
+  else hist.innerHTML='<div class="table-wrap"><table><tr><th>Fecha</th><th>Tipo</th><th>Resultado</th><th>Media modelo</th><th>Media control</th><th>Estrellas modelo</th></tr>'+reg.slice().reverse().map(r=>'<tr><td>'+escapar(r.fecha)+'</td><td>'+(r.tipo==='simulacion'?'Simulación':'Directo')+'</td><td>'+r.resultado.nums.join('-')+' | '+r.resultado.stars.join('-')+'</td><td>'+Number(r.mediaNumeros||0).toFixed(2)+'</td><td>'+Number(r.controlNumeros||0).toFixed(2)+'</td><td>'+Number(r.mediaEstrellas||0).toFixed(2)+'</td></tr>').join('')+'</table></div>';
+ }
 }
-// ================== FIN DEL APRENDIZAJE AUTOMÁTICO ==================
+// ================== FIN DEL APRENDIZAJE ADAPTATIVO 4.0 ==================
 
 function iniciar(){
  actualizarPanelExperimentos();
  renderSeguimientos();
  renderAprendizaje();
+ const fechaIAInput=document.getElementById('fechaIA');if(fechaIAInput&&!fechaIAInput.value)fechaIAInput.value=fechaProximoSorteoIA();
  if(sorteos.length)actualizarTodo();
 }
 iniciar();
